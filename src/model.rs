@@ -24,6 +24,8 @@ use oi_kit_inference_text::tokenizer::ModelChatTemplate;
 use serde::Deserialize;
 use serde_json::json;
 
+use crate::ANSWERS;
+
 const INDEX: &str = "model.safetensors.index.json";
 const WEIGHTS: &str = "model.safetensors";
 const LOCATION: &str = "EarthCoordinatePlaceholder";
@@ -182,11 +184,8 @@ pub fn resolve(model: &str, revision: &str) -> Result<(PathBuf, Option<String>)>
 pub fn score_grid(
     path: &Path,
     device: &str,
-    choices: &[Vec<String>],
-    instructions: &str,
     locations: impl Iterator<Item = String>,
-    suffix: &str,
-    on_scores: impl FnMut(Vec<(f32, f64)>, Option<(String, f64)>) -> Result<()>,
+    on_scores: impl FnMut(f64, f64, (String, f64)) -> Result<()>,
 ) -> Result<()> {
     let plan = ExecutionPlan::fully_resident(DevicePlan::new("mlx", device)?);
     let text_snapshot = text_snapshot(path)?;
@@ -200,14 +199,7 @@ pub fn score_grid(
             "{{ messages[0].content }}\n".into(),
         )));
     }
-    score_prompts(
-        &mut model,
-        choices,
-        instructions,
-        locations,
-        suffix,
-        on_scores,
-    )
+    score_prompts(&mut model, locations, on_scores)
 }
 
 fn text_snapshot(path: &Path) -> Result<Option<tempfile::TempDir>> {
@@ -247,14 +239,11 @@ fn text_snapshot(path: &Path) -> Result<Option<tempfile::TempDir>> {
 
 fn score_prompts<B: TextGenerationBackend, S: TextExecutionSession<B>>(
     model: &mut LoadedModel<B, S>,
-    choices: &[Vec<String>],
-    instructions: &str,
     locations: impl Iterator<Item = String>,
-    suffix: &str,
-    mut on_scores: impl FnMut(Vec<(f32, f64)>, Option<(String, f64)>) -> Result<()>,
+    mut on_scores: impl FnMut(f64, f64, (String, f64)) -> Result<()>,
 ) -> Result<()> {
     let mut request = ChatTemplateRequest {
-        messages: vec![json!({"role": "user", "content": format!("{instructions}{LOCATION}")})],
+        messages: vec![json!({"role": "user", "content": LOCATION})],
         add_generation_prompt: true,
         ..Default::default()
     };
@@ -270,19 +259,18 @@ fn score_prompts<B: TextGenerationBackend, S: TextExecutionSession<B>>(
         .rendered_prompt()
         .split_once(LOCATION)
         .context("chat template omitted the coordinate placeholder")?;
-    let visible_channel = match chat.format_profile_identity() {
+    let answer_prefix = match chat.format_profile_identity() {
         Some("harmony.channels.v1") => "<|channel|>final<|message|>",
         Some("muse-glimmer.atem.v1") => " to=user<|message|>",
         Some("inkling.messages.v1") if after.ends_with("<|message_model|>") => "<|content_text|>",
         Some("inkling.messages.v1") => "<|message_model|><|content_text|>",
         _ => "",
     };
-    let answer_prefix = format!("{visible_channel}{suffix}");
     let mut locations = locations.peekable();
     let first = locations.peek().context("no cells to score")?;
     let first_prompt = format!("{before}{first}{after}{answer_prefix}");
     let prefix = model.encode(&first_prompt, false)?;
-    let groups = choices
+    let groups = ANSWERS
         .iter()
         .map(|variants| {
             let mut group = BTreeSet::new();
@@ -335,7 +323,7 @@ fn score_prompts<B: TextGenerationBackend, S: TextExecutionSession<B>>(
         per_record_bytes: 64 * 1024,
         total_bytes: 128 * 1024,
     };
-    let answer_prefix_ids = model.encode(&answer_prefix, false)?;
+    let answer_prefix_ids = model.encode(answer_prefix, false)?;
     for location in locations {
         let tokens = model.encode(&format!("{before}{location}{after}{answer_prefix}"), false)?;
         ensure!(
@@ -343,7 +331,6 @@ fn score_prompts<B: TextGenerationBackend, S: TextExecutionSession<B>>(
             "answer prefix did not tokenize as expected"
         );
         let mut paths = BTreeMap::from([(Vec::new(), 1.0)]);
-        let mut first_logits = BTreeMap::new();
         let mut top = None;
         for (prefix, options, plan) in &plans {
             model.reset()?;
@@ -380,23 +367,15 @@ fn score_prompts<B: TextGenerationBackend, S: TextExecutionSession<B>>(
                 "model returned the wrong number of scores"
             );
             if prefix.is_empty() {
-                first_logits.extend(
-                    result
-                        .scores
-                        .iter()
-                        .map(|score| (score.target.token_id, score.target.score)),
-                );
-                if suffix.is_empty() {
-                    let first = result.scores.first().context("missing next-token scores")?;
-                    let strongest = match &first.strongest_alternative {
-                        Some(other) if other.score > first.target.score => other,
-                        _ => &first.target,
-                    };
-                    top = Some((
-                        model.decode(&[strongest.token_id], false)?,
-                        (f64::from(strongest.score) - result.log_partition).exp(),
-                    ));
-                }
+                let first = result.scores.first().context("missing next-token scores")?;
+                let strongest = match &first.strongest_alternative {
+                    Some(other) if other.score > first.target.score => other,
+                    _ => &first.target,
+                };
+                top = Some((
+                    model.decode(&[strongest.token_id], false)?,
+                    (f64::from(strongest.score) - result.log_partition).exp(),
+                ));
             }
             let probability = paths[prefix];
             for score in result.scores {
@@ -405,15 +384,9 @@ fn score_prompts<B: TextGenerationBackend, S: TextExecutionSession<B>>(
                 paths.insert(sequence, probability * score.log_probability.exp());
             }
         }
-        let scores = groups
-            .iter()
-            .map(|group| {
-                let logit = first_logits[&group.first().unwrap()[0]];
-                let probability = group.iter().map(|variant| paths[variant]).sum();
-                (logit, probability)
-            })
-            .collect();
-        on_scores(scores, top)?;
+        let [water, land] =
+            [0, 1].map(|index| groups[index].iter().map(|variant| paths[variant]).sum());
+        on_scores(water, land, top.context("missing top token")?)?;
     }
     Ok(())
 }

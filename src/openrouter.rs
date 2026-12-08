@@ -10,7 +10,7 @@ use oi_kit_providers::{
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::Cell;
+use crate::{ANSWERS, Cell};
 
 const TOP_LOGPROBS: usize = 20;
 const CONCURRENT_REQUESTS: usize = 12;
@@ -26,7 +26,6 @@ pub(super) struct TokenCoverage {
 
 pub(super) fn score_grid(
     model: &str,
-    choices: &[Vec<String>],
     mut locations: impl Iterator<Item = (u32, String)>,
     mut on_cell: impl FnMut(u32, Cell) -> Result<()>,
 ) -> Result<()> {
@@ -47,15 +46,12 @@ pub(super) fn score_grid(
         .build()?
         .block_on(async {
             let (index, prompt) = locations.next().context("no cells to score")?;
-            on_cell(
-                index,
-                score_cell(&client, &retries, model, &prompt, choices).await?,
-            )?;
+            on_cell(index, score_cell(&client, &retries, model, &prompt).await?)?;
             let jobs = stream::iter(locations.map(|(index, prompt)| {
                 let client = &client;
                 let retries = &retries;
                 async move {
-                    let cell = score_cell(client, retries, model, &prompt, choices)
+                    let cell = score_cell(client, retries, model, &prompt)
                         .await
                         .with_context(|| format!("scoring cell {index}"))?;
                     Ok::<_, anyhow::Error>((index, cell))
@@ -76,7 +72,6 @@ async fn score_cell(
     retries: &RetryConfig,
     model: &str,
     prompt: &str,
-    choices: &[Vec<String>],
 ) -> Result<Cell> {
     let request = json!({
         "model": model,
@@ -97,14 +92,12 @@ async fn score_cell(
     if let Some(error) = response.pointer("/error/message").and_then(Value::as_str) {
         anyhow::bail!("OpenRouter returned an error: {error}");
     }
-    parse_cell(response, choices)
+    parse_cell(response)
         .with_context(|| format!("reading OpenRouter log probabilities for {model}"))
 }
 
-fn parse_cell(response: Value, choices: &[Vec<String>]) -> Result<Cell> {
-    let [ocean_variants, land_variants] = choices else {
-        anyhow::bail!("expected two surface choices");
-    };
+fn parse_cell(response: Value) -> Result<Cell> {
+    let [ocean_variants, land_variants] = ANSWERS;
     let tokens = response
         .pointer("/choices/0/logprobs/content")
         .and_then(Value::as_array)
@@ -136,10 +129,10 @@ fn parse_cell(response: Value, choices: &[Vec<String>]) -> Result<Cell> {
             continue;
         }
         let probability = logprob(candidate)?.exp();
-        if land_variants.iter().any(|variant| variant == token) {
+        if land_variants.contains(&token) {
             land += probability;
             observed_land += 1;
-        } else if ocean_variants.iter().any(|variant| variant == token) {
+        } else if ocean_variants.contains(&token) {
             ocean += probability;
             observed_ocean += 1;
         }
@@ -152,7 +145,7 @@ fn parse_cell(response: Value, choices: &[Vec<String>]) -> Result<Cell> {
         .as_str()
         .context("missing visible token text")?;
     let mut cell = Cell::from_surface(ocean, land, (top.into(), logprob(first)?.exp()))?;
-    cell.surface.as_mut().unwrap().openrouter = Some(TokenCoverage {
+    cell.surface.openrouter = Some(TokenCoverage {
         provider: response["provider"].as_str().map(str::to_owned),
         alternatives: alternatives.len(),
         lowest_alternative_logprob,
@@ -186,9 +179,7 @@ mod tests {
                 ]}
             ]}}]
         });
-        let choices = [vec!["Water".into()], vec!["Land".into(), " land".into()]];
-        let cell = parse_cell(response, &choices)?;
-        let surface = cell.surface.context("missing surface")?;
+        let surface = parse_cell(response)?.surface;
         let coverage = surface.openrouter.context("missing OpenRouter coverage")?;
         assert_eq!(surface.ocean_probability, 0.0);
         assert!((surface.land_probability - 0.9).abs() < 1e-10);

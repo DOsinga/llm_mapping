@@ -28,37 +28,39 @@ The [artifact directory](static/) also contains results from earlier experiments
 ## Run it
 
 The CLI needs Rust 1.95 or newer. On Apple Silicon, install Xcode's Metal
-toolchain with `xcodebuild -downloadComponent MetalToolchain`. The Rust runner
-uses `oi-kit-inference` for local models. Use `--no-default-features` for an
-MLX CPU build.
+toolchain with `xcodebuild -downloadComponent MetalToolchain`. Use
+`--no-default-features` for an MLX CPU build.
 
 ```sh
-cargo run --release --locked -- mlx-community/Qwen3.8-27B-4bit \
-  --revision b935172e4bb5dcd0543774a34748fb92422e3027 \
-  --land-ocean --water-label --cell-centers --width 48 --height 24 --output water.png
-
-cargo run --release --locked -- water.json --land-cells 383 --output ranked.png
+cargo run --release --locked -- mlx-community/Qwen3.8-27B-4bit
 ```
 
-- `--release` builds the optimized binary. `--locked` uses the dependency
-  versions in `Cargo.lock`. Arguments after `--` go to `llm_mapping`.
-- The model ID selects Qwen. `--revision` pins the exact checkpoint.
-- `--land-ocean` selects the two-answer task. `--water-label` asks for
-  `Water` or `Land`, with Water standing for ocean. The runner scores
-  capitalized and lowercase spellings with and without a leading space.
-- `--cell-centers` asks about the midpoint of each grid cell.
-  `--width 48 --height 24` makes a grid of 1,152 points.
-- `--output water.png` writes the probability map and `water.json`. The
-  JSON stores the Water score as `surface.ocean_probability`.
-- `--land-cells 383` reads `water.json` and colors the 383 highest land
-  scores green, matching the reference grid. `--output ranked.png` writes
-  the ranked map and `ranked-probability.png`.
+The command asks about the centers of a 48 × 24 grid, with `Water` standing
+for ocean. It writes three files together:
 
-The model argument also accepts a local SafeTensors directory or GGUF file.
-The CLI looks up Hugging Face models in the local cache and downloads missing
-weights. Use `--openrouter` with an OpenRouter model ID and set
-`OPENROUTER_API_KEY` for remote runs. Run with `--help` for grid size,
-elevation, and scan order options.
+- `world.png` shows the ranked land and ocean map.
+- `world-probability.png` shows the original scores as a gradient.
+- `world.json` stores the prompt, checkpoint revision, and scores for every
+  cell. The Water score is stored as `surface.ocean_probability`.
+
+To redraw those scores with 40% land, pass the generated JSON:
+
+```sh
+cargo run --release --locked -- world.json --land-fraction 0.4 --output reranked.png
+```
+
+| Option | What it changes |
+| --- | --- |
+| `--width 48` | Grid width. The height is half the width. |
+| `--land-fraction` | Share of pixels to color land, from 0 to 1. The default is 383/1,152 (about 33.25%), from the reference grid. |
+| `--output world.png` | Filename for the ranked map. The other outputs share its stem. |
+| `--revision` | Hugging Face branch, tag, or commit to load. |
+| `--openrouter` | Use an OpenRouter model ID and the `OPENROUTER_API_KEY` environment variable. |
+
+The model argument can also be a local SafeTensors directory or GGUF file.
+The CLI downloads missing Hugging Face weights. Cargo's `--release` builds
+the optimized binary, `--locked` uses the committed dependency versions, and
+`--` passes the rest of the arguments to the program.
 
 The Nemotron run uses the Q4_0 checkpoint from
 [`ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF`](https://huggingface.co/ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF).
