@@ -1,5 +1,6 @@
 mod model;
 mod openrouter;
+mod progress;
 
 use std::{
     fs::File,
@@ -238,9 +239,40 @@ fn main() -> Result<()> {
     let width = args.width;
     let height = width / 2;
     let total = width * height;
-    let locations = (0..total).map(|index| point_question(index, width, height));
-    let mut cells: Vec<_> = (0..total).map(|_| None).collect();
-    let mut scored = 0;
+    let (checkpoint, revision, method) = if args.openrouter {
+        (
+            None,
+            None,
+            "first visible token from OpenRouter; sums include only the returned answer variants",
+        )
+    } else {
+        let (path, revision) = model::resolve(&args.model, &args.revision)?;
+        (
+            Some(path),
+            revision,
+            "full-vocabulary probabilities multiplied along each answer variant and summed",
+        )
+    };
+    let identity = serde_json::json!({
+        "model": args.model,
+        "revision": revision,
+        "width": width,
+        "height": height,
+        "prompt": POINT_PROMPT,
+        "method": method,
+    });
+    let (mut progress, mut cells) =
+        progress::Progress::open(&args.output, &identity, total as usize)?;
+    let mut indices = cells
+        .iter()
+        .enumerate()
+        .filter_map(|(index, cell)| cell.is_none().then_some(index as u32))
+        .collect::<Vec<_>>()
+        .into_iter();
+    let mut scored = total - indices.len() as u32;
+    if scored > 0 {
+        eprintln!("Resuming with {scored}/{total} cells already scored");
+    }
     let backend = if args.openrouter {
         "OpenRouter"
     } else {
@@ -249,6 +281,7 @@ fn main() -> Result<()> {
     eprintln!("Scoring {width} × {height} cells on {backend}");
     let start = Instant::now();
     let mut on_cell = |index: u32, cell: Cell| {
+        progress.record(index, &cell)?;
         cells[index as usize] = Some(cell);
         scored += 1;
         if scored % (width * (height / 10).max(1)) == 0 || scored == total {
@@ -259,24 +292,19 @@ fn main() -> Result<()> {
         }
         Ok(())
     };
-    let (revision, method) = if args.openrouter {
-        openrouter::score_grid(&args.model, (0..total).zip(locations), on_cell)?;
-        (
-            None,
-            "first visible token from OpenRouter; sums include only the returned answer variants",
-        )
-    } else {
-        let (checkpoint, revision) = model::resolve(&args.model, &args.revision)?;
-        let mut indices = 0..total;
-        model::score_grid(&checkpoint, DEVICE, locations, |water, land, top| {
-            let index = indices.next().context("model returned too many cells")?;
-            on_cell(index, Cell::from_surface(water, land, top)?)
-        })?;
-        (
-            revision,
-            "full-vocabulary probabilities multiplied along each answer variant and summed",
-        )
-    };
+    if indices.len() != 0 {
+        let locations = indices
+            .clone()
+            .map(|index| point_question(index, width, height));
+        if let Some(checkpoint) = checkpoint {
+            model::score_grid(&checkpoint, DEVICE, locations, |water, land, top| {
+                let index = indices.next().context("model returned too many cells")?;
+                on_cell(index, Cell::from_surface(water, land, top)?)
+            })?;
+        } else {
+            openrouter::score_grid(&args.model, indices.zip(locations), on_cell)?;
+        }
+    }
 
     let grid = SurfaceGrid {
         width,
@@ -296,6 +324,7 @@ fn main() -> Result<()> {
         grid: &grid,
     };
     grid.save(args.land_fraction, &args.output, Some(&map))?;
+    progress.finish()?;
     println!("{}", args.output.display());
     Ok(())
 }

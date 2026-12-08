@@ -2,3 +2,4 @@
 /world.png
 /world.json
 /world-probability.png
+*.progress.jsonl

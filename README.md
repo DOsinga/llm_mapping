@@ -43,6 +43,9 @@ for ocean. It writes three files together:
 - `world.json` stores the prompt, checkpoint revision, and scores for every
   cell. The Water score is stored as `surface.ocean_probability`.
 
+Interrupted runs resume from their saved cells when you repeat the command
+with the same output path.
+
 To redraw those scores with 40% land, pass the generated JSON:
 
 ```sh
