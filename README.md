@@ -54,6 +54,13 @@ for ocean. It writes three files together:
 Interrupted runs resume from their saved cells when you repeat the command
 with the same output path.
 
+To use the same grid and land fraction as the 96 × 48 comparison, run:
+
+```sh
+cargo run --release --locked -- mlx-community/Qwen3.8-27B-4bit \
+  --width 96 --land-fraction 0.3285590277777778
+```
+
 To redraw those scores with 40% land, pass the generated JSON:
 
 ```sh
