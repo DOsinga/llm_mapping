@@ -11,9 +11,10 @@ This run uses 4,608 cell centers and the answer labels Water and Land. The ranke
 | Model | Ranked map | Probability map and data | Land right | Ocean right | Balanced accuracy |
 | --- | --- | --- | ---: | ---: | ---: |
 | Natural Earth | <img src="static/natural-earth-land-centers-96x48.png" width="240" alt="Natural Earth reference map"> | | | | |
+| Gemma 4 31B IT | <img src="static/gemma-4-31b-it-water-land-centers-96x48-ranked.png" width="240" alt="Gemma 4 31B IT map"> | [PNG](static/gemma-4-31b-it-water-land-centers-96x48-probability.png) · [JSON](static/gemma-4-31b-it-water-land-centers-96x48.json) | 60.3% | 80.6% | 70.4% |
 | GPT-4o | <img src="static/gpt-4o-water-land-centers-96x48-ranked.png" width="240" alt="GPT-4o map"> | [PNG](static/gpt-4o-water-land-centers-96x48-probability.png) · [JSON](static/gpt-4o-water-land-centers-96x48.json) | 67.2% | 83.9% | 75.6% |
 
-1 of 7 runs complete at 96 × 48.
+2 of 7 runs complete at 96 × 48.
 
 ## Earlier results at 48 × 24
 

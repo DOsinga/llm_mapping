@@ -88,14 +88,23 @@ redirects:
     <section class="comparison">
         <h2>Results at 96 × 48</h2>
         <p>Each model gets the same 4,608 coordinates and is asked whether each point is on land or in the ocean. In the ranked maps, green marks the 1,514 points where each model gives land the highest share of the Land and Water probability. The other 3,094 points are blue. Those counts match the reference grid.</p>
-        <p>Choose “Show probabilities” to see the scores as a gradient, with cream at an even split. The JSON has both answer probabilities for every cell.</p>
-        <p>1 of 7 runs complete at 96 × 48.</p>
+        <p>Choose “Show probabilities” to see the scores as a gradient, with cream at an even split. The JSON records the scores for every cell.</p>
+        <p>2 of 7 runs complete at 96 × 48.</p>
         <div class="maps">
             <figure>
                 <h3>Natural Earth reference</h3>
                 <img src="{{ static }}natural-earth-land-centers-96x48.png" width="96" height="48"
                      alt="Land and ocean at the 96 by 48 cell centers, based on Natural Earth polygons.">
                 <figcaption><a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Natural Earth land polygons</a></figcaption>
+            </figure>
+            <figure>
+                <h3>Gemma 4 31B IT</h3>
+                <img src="{{ static }}gemma-4-31b-it-water-land-centers-96x48-ranked.png" width="96" height="48"
+                     alt="The 1,514 cells Gemma ranks highest for land.">
+                <figcaption>
+                    <button type="button" data-probability-src="{{ static }}gemma-4-31b-it-water-land-centers-96x48-probability.png">Show probabilities</button>
+                    · <a href="{{ static }}gemma-4-31b-it-water-land-centers-96x48.json" download>JSON</a>
+                </figcaption>
             </figure>
             <figure>
                 <h3>GPT-4o</h3>
@@ -113,11 +122,12 @@ redirects:
                 <tr><th scope="col">Model</th><th scope="col">Land right</th><th scope="col">Ocean right</th><th scope="col">Balanced accuracy</th></tr>
             </thead>
             <tbody>
+                <tr><th scope="row">Gemma 4 31B IT</th><td>60.3%</td><td>80.6%</td><td>70.4%</td></tr>
                 <tr><th scope="row">GPT-4o</th><td>67.2%</td><td>83.9%</td><td>75.6%</td></tr>
             </tbody>
         </table>
         <p>Balanced accuracy averages the percentage of actual land points found and the percentage of actual ocean points found. Calling every point ocean would get 67.1% of all points right and 50% balanced accuracy.</p>
-        <p>The prompt asks about ocean versus land and requests Water or Land. Local models score the answer tokens directly. GPT-4o scores the answer variants among the first-token alternatives returned by OpenRouter.</p>
+        <p>The prompt asks about ocean versus land and requests Water or Land. Local models score the answer tokens directly. GPT-4o sums the answer variants among the 20 first-token alternatives returned by OpenRouter.</p>
     </section>
     <details class="comparison">
         <summary>Earlier results at 48 × 24</summary>
