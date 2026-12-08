@@ -1,13 +1,21 @@
 # LLM Mapping
 
-Can a language model draw the world from latitude and longitude alone? Every
-model gets the same 1,152 cell centers and is asked whether each point lies on
-land or in the ocean. Green marks its 383 highest-ranked land points, matching
-the land count in the reference grid. Blue marks the other 769.
+Can a language model draw the world from latitude and longitude alone? Models get the same grid of cell centers. Green marks the highest-ranked land points, using the land count from the Natural Earth reference grid.
 
 [Explore the interactive comparison on douwe.com](https://douwe.com/projects/llm_mapping)
 
-## Results
+## Results at 96 × 48
+
+This run uses 4,608 cell centers and the answer labels Water and Land. The ranked maps use the Natural Earth reference count of 1,514 land cells.
+
+| Model | Ranked map | Probability map and data | Land right | Ocean right | Balanced accuracy |
+| --- | --- | --- | ---: | ---: | ---: |
+| Natural Earth | <img src="static/natural-earth-land-centers-96x48.png" width="240" alt="Natural Earth reference map"> | | | | |
+| GPT-4o | <img src="static/gpt-4o-water-land-centers-96x48-ranked.png" width="240" alt="GPT-4o map"> | [PNG](static/gpt-4o-water-land-centers-96x48-probability.png) · [JSON](static/gpt-4o-water-land-centers-96x48.json) | 67.2% | 83.9% | 75.6% |
+
+1 of 7 runs complete at 96 × 48.
+
+## Earlier results at 48 × 24
 
 | Model | Ranked map | Probability map and data | Land right | Ocean right | Balanced accuracy |
 | --- | --- | --- | ---: | ---: | ---: |
