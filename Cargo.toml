@@ -1,0 +1,24 @@
+[package]
+name = "llm_mapping"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+
+[features]
+default = ["metal"]
+metal = ["oi-kit-inference/metal"]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+futures = "0.3"
+hf-hub = { version = "0.4", default-features = false, features = ["ureq"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+oi-kit-inference = { version = "0.4", default-features = false, features = ["mlx", "onig", "tensor-capture"] }
+oi-kit-inference-core = "0.3.1"
+oi-kit-inference-text = "0.2"
+oi-kit-providers = { version = "=0.1.0-alpha.16", features = ["rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["rt", "net", "time"] }
