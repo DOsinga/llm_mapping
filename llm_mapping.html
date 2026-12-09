@@ -87,7 +87,8 @@ redirects:
 <section class="memory-earth">
     <section class="comparison">
         <h2>Results at 96 × 48</h2>
-        <p>Each model gets the same 4,608 coordinates in signed decimal degrees and is asked whether each point is on land or in the ocean. In the ranked maps, green marks the 1,514 points where each model gives land the highest share of the Land and Water probability. The other 3,094 points are blue. Those counts match the reference grid.</p>
+        <p>Each model gets the same 4,608 points and is asked whether each one is on land or in the ocean. In the ranked maps, green marks the 1,514 points where each model gives land the highest share of the Land and Water probability. The other 3,094 points are blue. Those counts match the reference grid.</p>
+        <p>Gemma’s map uses hemisphere letters. The other runs use signed decimal degrees. <a href="#coordinate-format">Compare Gemma’s two maps.</a></p>
         <p>Choose “Show probabilities” to see the scores as a gradient, with cream at an even split. The JSON records the scores for every cell.</p>
         <div class="maps">
             <figure>
@@ -107,11 +108,11 @@ redirects:
             </figure>
             <figure>
                 <h3>Gemma 4 31B IT</h3>
-                <img src="{{ static }}gemma-4-31b-it-water-land-centers-96x48-ranked.png" width="96" height="48"
-                     alt="The 1,514 cells Gemma ranks highest for land.">
+                <img src="{{ static }}gemma-4-31b-it-water-land-centers-96x48-hemispheres-ranked.png" width="96" height="48"
+                     alt="The 1,514 cells Gemma ranks highest for land using hemisphere letters.">
                 <figcaption>
-                    <button type="button" data-probability-src="{{ static }}gemma-4-31b-it-water-land-centers-96x48-probability.png">Show probabilities</button>
-                    · <a href="{{ static }}gemma-4-31b-it-water-land-centers-96x48.json" download>JSON</a>
+                    <button type="button" data-probability-src="{{ static }}gemma-4-31b-it-water-land-centers-96x48-hemispheres-probability.png">Show probabilities</button>
+                    · <a href="{{ static }}gemma-4-31b-it-water-land-centers-96x48-hemispheres.json" download>JSON</a>
                 </figcaption>
             </figure>
             <figure>
@@ -176,7 +177,7 @@ redirects:
             </thead>
             <tbody>
                 <tr><th scope="row">Qwen3.8 27B</th><td>55.7%</td><td>78.3%</td><td>67.0%</td></tr>
-                <tr><th scope="row">Gemma 4 31B IT</th><td>60.3%</td><td>80.6%</td><td>70.4%</td></tr>
+                <tr><th scope="row">Gemma 4 31B IT</th><td>71.0%</td><td>85.8%</td><td>78.4%</td></tr>
                 <tr><th scope="row">Muse Glimmer 30B</th><td>64.7%</td><td>82.7%</td><td>73.7%</td></tr>
                 <tr><th scope="row">Nemotron 3.5 Lightning</th><td>53.3%</td><td>77.1%</td><td>65.2%</td></tr>
                 <tr><th scope="row">GPT-OSS 20B</th><td>54.5%</td><td>77.7%</td><td>66.1%</td></tr>
