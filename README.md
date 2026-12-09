@@ -12,18 +12,22 @@ Each model scores the same 6,348 cell centers using decimal degrees and hemisphe
 | --- | --- | --- | ---: | ---: | ---: |
 | Natural Earth | <img src="static/natural-earth-land-equal-earth-120x60.png" width="240" alt="Natural Earth reference"> | | | | |
 | Ensemble | <img src="static/ensemble-water-land-equal-earth-120x60-ranked.png" width="240" alt="Ensemble map"> | [PNG](static/ensemble-water-land-equal-earth-120x60-probability.png) · [JSON](static/ensemble-water-land-equal-earth-120x60.json) | 75.1% | 89.9% | 82.5% |
-| Qwen3.8 27B | <img src="static/qwen3.8-27b-water-land-equal-earth-120x60-ranked.png" width="240" alt="Qwen3.8 27B map"> | [PNG](static/qwen3.8-27b-water-land-equal-earth-120x60-probability.png) · [JSON](static/qwen3.8-27b-water-land-equal-earth-120x60.json) | 65.8% | 86.2% | 76.0% |
-| Gemma 4 31B IT | <img src="static/gemma-4-31b-it-water-land-equal-earth-120x60-ranked.png" width="240" alt="Gemma 4 31B IT map"> | [PNG](static/gemma-4-31b-it-water-land-equal-earth-120x60-probability.png) · [JSON](static/gemma-4-31b-it-water-land-equal-earth-120x60.json) | 65.8% | 86.2% | 76.0% |
-| Muse Glimmer 30B | <img src="static/muse-glimmer-30b-water-land-equal-earth-120x60-ranked.png" width="240" alt="Muse Glimmer 30B map"> | [PNG](static/muse-glimmer-30b-water-land-equal-earth-120x60-probability.png) · [JSON](static/muse-glimmer-30b-water-land-equal-earth-120x60.json) | 78.1% | 91.2% | 84.7% |
-| Nemotron 3.5 Lightning 30B-A3B | <img src="static/nemotron-3.5-lightning-water-land-equal-earth-120x60-ranked.png" width="240" alt="Nemotron 3.5 Lightning 30B-A3B map"> | [PNG](static/nemotron-3.5-lightning-water-land-equal-earth-120x60-probability.png) · [JSON](static/nemotron-3.5-lightning-water-land-equal-earth-120x60.json) | 55.0% | 81.9% | 68.5% |
-| GPT-OSS 20B | <img src="static/gpt-oss-20b-water-land-equal-earth-120x60-ranked.png" width="240" alt="GPT-OSS 20B map"> | [PNG](static/gpt-oss-20b-water-land-equal-earth-120x60-probability.png) · [JSON](static/gpt-oss-20b-water-land-equal-earth-120x60.json) | 55.5% | 82.1% | 68.8% |
-| Inkling 2 Mini | <img src="static/inkling-2-mini-water-land-equal-earth-120x60-ranked.png" width="240" alt="Inkling 2 Mini map"> | [PNG](static/inkling-2-mini-water-land-equal-earth-120x60-probability.png) · [JSON](static/inkling-2-mini-water-land-equal-earth-120x60.json) | 53.3% | 81.2% | 67.2% |
 | GPT-4o | <img src="static/gpt-4o-water-land-equal-earth-120x60-ranked.png" width="240" alt="GPT-4o map"> | [PNG](static/gpt-4o-water-land-equal-earth-120x60-probability.png) · [JSON](static/gpt-4o-water-land-equal-earth-120x60.json) | 79.3% | 91.7% | 85.5% |
+| Muse Glimmer 30B | <img src="static/muse-glimmer-30b-water-land-equal-earth-120x60-ranked.png" width="240" alt="Muse Glimmer 30B map"> | [PNG](static/muse-glimmer-30b-water-land-equal-earth-120x60-probability.png) · [JSON](static/muse-glimmer-30b-water-land-equal-earth-120x60.json) | 78.1% | 91.2% | 84.7% |
+| Gemma 4 31B IT | <img src="static/gemma-4-31b-it-water-land-equal-earth-120x60-ranked.png" width="240" alt="Gemma 4 31B IT map"> | [PNG](static/gemma-4-31b-it-water-land-equal-earth-120x60-probability.png) · [JSON](static/gemma-4-31b-it-water-land-equal-earth-120x60.json) | 65.8% | 86.2% | 76.0% |
+| Qwen3.8 27B | <img src="static/qwen3.8-27b-water-land-equal-earth-120x60-ranked.png" width="240" alt="Qwen3.8 27B map"> | [PNG](static/qwen3.8-27b-water-land-equal-earth-120x60-probability.png) · [JSON](static/qwen3.8-27b-water-land-equal-earth-120x60.json) | 65.8% | 86.2% | 76.0% |
 | Ripple-65B Preview (4-bit) | <img src="static/ripple-65b-preview-4bit-water-land-equal-earth-120x60-ranked.png" width="240" alt="Ripple-65B Preview (4-bit) map"> | [PNG](static/ripple-65b-preview-4bit-water-land-equal-earth-120x60-probability.png) · [JSON](static/ripple-65b-preview-4bit-water-land-equal-earth-120x60.json) | 56.7% | 82.6% | 69.7% |
+| GPT-OSS 20B | <img src="static/gpt-oss-20b-water-land-equal-earth-120x60-ranked.png" width="240" alt="GPT-OSS 20B map"> | [PNG](static/gpt-oss-20b-water-land-equal-earth-120x60-probability.png) · [JSON](static/gpt-oss-20b-water-land-equal-earth-120x60.json) | 55.5% | 82.1% | 68.8% |
+| Nemotron 3.5 Lightning 30B-A3B | <img src="static/nemotron-3.5-lightning-water-land-equal-earth-120x60-ranked.png" width="240" alt="Nemotron 3.5 Lightning 30B-A3B map"> | [PNG](static/nemotron-3.5-lightning-water-land-equal-earth-120x60-probability.png) · [JSON](static/nemotron-3.5-lightning-water-land-equal-earth-120x60.json) | 55.0% | 81.9% | 68.5% |
+| Inkling 2 Mini | <img src="static/inkling-2-mini-water-land-equal-earth-120x60-ranked.png" width="240" alt="Inkling 2 Mini map"> | [PNG](static/inkling-2-mini-water-land-equal-earth-120x60-probability.png) · [JSON](static/inkling-2-mini-water-land-equal-earth-120x60.json) | 53.3% | 81.2% | 67.2% |
 
-Balanced accuracy averages the land and ocean success rates. The probability maps show the relative preference for Land, with cream at an even split. Ripple ran locally with MLX-LM 0.32.2, scoring the answer tokens after an empty reasoning block. GPT-4o used the first-token alternatives returned by OpenRouter.
+Balanced accuracy averages the land and ocean success rates. The probability maps show Land probability divided by the combined Land and Water probability. The local models score the answer tokens using the model's log probabilities. Ripple ran with MLX-LM 0.32.2 and an empty reasoning block before the answer.
 
-The repository still holds the earlier runs in [the artifact directory](static/). [Earlier equirectangular comparison](https://github.com/DOsinga/llm_mapping/tree/ce881fa)
+GPT-4o scores the first visible token and up to 20 alternatives returned by OpenRouter. Land was absent from that set in 3,236 cells, and Water was absent in 169. Missing answer tokens contribute zero, so redrawing GPT-4o with a land fraction above roughly 49% can put the cutoff inside the zero-score tie. Cells with equal scores follow grid order, north to south and west to east.
+
+The ensemble averages each model's Land scores directly. The models' mean scores range from 19.8% for Inkling to 52.4% for Qwen, so equal weighting can combine scores with very different baselines. The resulting ensemble scored 82.5% balanced accuracy.
+
+The earlier maps and data are in [the archive](archive/equirectangular/). [Earlier equirectangular comparison](https://github.com/DOsinga/llm_mapping/tree/ce881fa)
 
 ## Run it
 
@@ -71,7 +75,7 @@ cargo run --release --locked -- gemma.json muse.json qwen.json --output ensemble
 
 | Option | What it changes |
 | --- | --- |
-| `--width 48` | Grid width. The height is half the width. |
+| `--width 48` | Even grid width. The height is half the width. |
 | `--land-fraction` | Share of cells inside the map to color land, from 0 to 1. Defaults to 29% for new runs and the saved value for a redraw or ensemble. |
 | `--output world.png` | Filename for the ranked map. The other outputs share its stem. |
 | `--revision` | Hugging Face branch, tag, or commit to load. |

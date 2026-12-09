@@ -4,7 +4,8 @@ use anyhow::{Context, Result, ensure};
 use futures::{StreamExt, stream};
 use oi_kit_providers::{
     api_client::{ApiClient, AuthMethod},
-    http_status::handle_response,
+    errors::ProviderError,
+    http_status::{extract_retry_after, handle_response, map_http_error_to_provider_error},
     retry::{RetryConfig, retry_operation},
 };
 use serde::{Deserialize, Serialize};
@@ -86,12 +87,44 @@ async fn score_cell(
         let response = client
             .response_post("api/v1/chat/completions", &request)
             .await?;
-        handle_response(response).await
+        let headers = response.headers().clone();
+        let response = handle_response(response).await?;
+        if let Some(error) = response
+            .get("error")
+            .filter(|error| error.is_object())
+            .or_else(|| {
+                response
+                    .pointer("/choices/0/error")
+                    .filter(|error| error.is_object())
+            })
+        {
+            let code = match error["code"].as_u64() {
+                Some(code @ 400..=599) => code as u16,
+                _ => 502,
+            };
+            let envelope = json!({"error": error});
+            let retry_delay = extract_retry_after(&headers, Some(&envelope));
+            let classified = map_http_error_to_provider_error(
+                code.try_into().unwrap(),
+                Some(envelope),
+                "OpenRouter chat completion",
+            );
+            return Err(match (code, classified) {
+                (408, ProviderError::RequestFailed(details)) => {
+                    ProviderError::NetworkError(details)
+                }
+                (_, ProviderError::RateLimitExceeded { details, .. }) => {
+                    ProviderError::RateLimitExceeded {
+                        details,
+                        retry_delay,
+                    }
+                }
+                (_, other) => other,
+            });
+        }
+        Ok(response)
     })
     .await?;
-    if let Some(error) = response.pointer("/error/message").and_then(Value::as_str) {
-        anyhow::bail!("OpenRouter returned an error: {error}");
-    }
     parse_cell(response)
         .with_context(|| format!("reading OpenRouter log probabilities for {model}"))
 }
@@ -165,6 +198,70 @@ fn logprob(token: &Value) -> Result<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn retries_transient_errors_inside_a_successful_http_response() -> Result<()> {
+        use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
+        use tokio::net::TcpListener;
+
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()?;
+        runtime.block_on(async {
+            let listener = TcpListener::bind("127.0.0.1:0").await?;
+            let client = ApiClient::with_timeout_and_tls(
+                format!("http://{}", listener.local_addr()?),
+                AuthMethod::BearerToken("test".to_owned()),
+                Duration::from_secs(3),
+                None,
+            )?;
+            let serve = async {
+                for payload in [
+                    json!({"error": {"code": 503, "message": "overloaded"}}),
+                    json!({"choices": [{"error": {"code": 502, "message": "disconnected"}}]}),
+                    json!({"choices": [{"logprobs": {"content": [{
+                        "token": "Land", "logprob": -0.1,
+                        "top_logprobs": [{"token": "Water", "logprob": -3.0}]
+                    }]}}]}),
+                    json!({"error": {"code": 401, "message": "bad key"}}),
+                ] {
+                    let (socket, _) = listener.accept().await?;
+                    let mut socket = BufReader::new(socket);
+                    let mut body_size = 0;
+                    loop {
+                        let mut line = String::new();
+                        ensure!(socket.read_line(&mut line).await? > 0, "incomplete request");
+                        if line == "\r\n" {
+                            break;
+                        }
+                        if let Some(length) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+                            body_size = length.trim().parse()?;
+                        }
+                    }
+                    socket.read_exact(&mut vec![0; body_size]).await?;
+                    let body = payload.to_string();
+                    let reply = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                        body.len()
+                    );
+                    socket.get_mut().write_all(reply.as_bytes()).await?;
+                }
+                Ok::<_, anyhow::Error>(())
+            };
+            let request = async {
+                let retries = RetryConfig::new(2, 0, 1.0, 0).transient_only();
+                let cell = score_cell(&client, &retries, "test-model", "point").await?;
+                assert_eq!(cell.surface.top_token.as_deref(), Some("Land"));
+                let result = score_cell(&client, &retries, "test-model", "point").await;
+                assert!(matches!(result.err().and_then(|err| err.downcast::<ProviderError>().ok()),
+                    Some(ProviderError::Authentication(_))));
+                Ok::<_, anyhow::Error>(())
+            };
+            tokio::time::timeout(Duration::from_secs(5), async {
+                futures::try_join!(serve, request).map(|_| ())
+            }).await?
+        })
+    }
 
     #[test]
     fn scores_visible_alternatives_and_preserves_missing_variants() -> Result<()> {

@@ -40,7 +40,7 @@ struct Args {
     /// Extra prediction JSONs to average with the first
     predictions: Vec<PathBuf>,
 
-    /// Width of the Equal Earth grid. Height is half the width
+    /// Even width of the Equal Earth grid. Height is half the width
     #[arg(long, default_value_t = 48, value_parser = clap::value_parser!(u32).range(2..=3600))]
     width: u32,
 
@@ -381,6 +381,7 @@ fn main() -> Result<()> {
     );
 
     let width = args.width;
+    ensure!(width.is_multiple_of(2), "grid width must be even");
     let height = width / 2;
     let fraction = args.land_fraction.unwrap_or(DEFAULT_LAND_FRACTION);
     let centers = projection::cell_centers(width, height);

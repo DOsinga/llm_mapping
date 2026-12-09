@@ -28,7 +28,7 @@ pub fn cell_centers(width: u32, height: u32) -> Vec<Option<[f64; 2]>> {
             let (value, derivative) = northing(theta);
             theta -= (value - y) / derivative;
         }
-        let lat = (theta.sin() / M).asin().to_degrees();
+        let lat = (theta.sin() / M).clamp(-1.0, 1.0).asin().to_degrees();
         let longitude_scale = M * northing(theta).1 / theta.cos();
         for col in 0..width {
             let x = (2.0 * (f64::from(col) + 0.5) / f64::from(width) - 1.0) * x_max;

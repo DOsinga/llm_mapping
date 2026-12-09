@@ -125,8 +125,10 @@ pub fn resolve(model: &str, revision: &str) -> Result<(PathBuf, Option<String>)>
     let mut builder = ApiBuilder::from_env()
         .with_cache_dir(cache.path().clone())
         .with_retries(2);
-    if let Ok(token) = std::env::var("HF_TOKEN") {
-        builder = builder.with_token(Some(token));
+    if let Ok(token) = std::env::var("HF_TOKEN")
+        && !token.trim().is_empty()
+    {
+        builder = builder.with_token(Some(token.trim().to_owned()));
     }
     let api = builder.build()?;
     let info = api
@@ -220,15 +222,24 @@ fn text_snapshot(path: &Path) -> Result<Option<tempfile::TempDir>> {
         _ => return Ok(None),
     };
     let source = path.canonicalize()?;
-    let snapshot = tempfile::tempdir_in(source.parent().context("model has no parent directory")?)?;
+    let snapshot = tempfile::Builder::new()
+        .prefix("llm-mapping-model-")
+        .tempdir()?;
     for entry in fs::read_dir(source)? {
         let entry = entry?;
         let file = entry.path();
         if entry.file_name() != omit && file.is_file() {
-            fs::hard_link(
-                file.canonicalize()?,
-                snapshot.path().join(entry.file_name()),
-            )?;
+            let file = file.canonicalize()?;
+            let destination = snapshot.path().join(entry.file_name());
+            // The checkpoint loader rejects payload symlinks outside the snapshot.
+            if let Err(link_error) = fs::hard_link(&file, &destination) {
+                fs::copy(&file, &destination).with_context(|| {
+                    format!(
+                        "copying {} after a hard-link failure: {link_error}",
+                        file.display()
+                    )
+                })?;
+            }
         }
     }
     if omit == "config.json" {
