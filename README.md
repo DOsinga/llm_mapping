@@ -15,11 +15,14 @@ This run uses 4,608 cell centers and the answer labels Water and Land. The ranke
 | Muse Glimmer 30B | <img src="static/muse-glimmer-30b-water-land-centers-96x48-ranked.png" width="240" alt="Muse Glimmer 30B map"> | [PNG](static/muse-glimmer-30b-water-land-centers-96x48-probability.png) · [JSON](static/muse-glimmer-30b-water-land-centers-96x48.json) | 64.7% | 82.7% | 73.7% |
 | Nemotron 3.5 Lightning | <img src="static/nemotron-3.5-lightning-water-land-centers-96x48-ranked.png" width="240" alt="Nemotron 3.5 Lightning map"> | [PNG](static/nemotron-3.5-lightning-water-land-centers-96x48-probability.png) · [JSON](static/nemotron-3.5-lightning-water-land-centers-96x48.json) | 53.3% | 77.1% | 65.2% |
 | GPT-OSS 20B | <img src="static/gpt-oss-20b-water-land-centers-96x48-ranked.png" width="240" alt="GPT-OSS 20B map"> | [PNG](static/gpt-oss-20b-water-land-centers-96x48-probability.png) · [JSON](static/gpt-oss-20b-water-land-centers-96x48.json) | 54.5% | 77.7% | 66.1% |
+| Inkling 2 Mini | <img src="static/inkling-2-mini-water-land-centers-96x48-ranked.png" width="240" alt="Inkling 2 Mini map"> | [PNG](static/inkling-2-mini-water-land-centers-96x48-probability.png) · [JSON](static/inkling-2-mini-water-land-centers-96x48.json) | 48.7% | 74.9% | 61.8% |
 | GPT-4o | <img src="static/gpt-4o-water-land-centers-96x48-ranked.png" width="240" alt="GPT-4o map"> | [PNG](static/gpt-4o-water-land-centers-96x48-probability.png) · [JSON](static/gpt-4o-water-land-centers-96x48.json) | 67.2% | 83.9% | 75.6% |
 
-5 of 7 runs complete at 96 × 48.
+6 of 7 runs complete at 96 × 48.
 
 ## Earlier results at 48 × 24
+
+This table uses the answer labels Ocean and Land. The artifact directory also includes 48 × 24 Water/Land runs for Gemma, Muse, and Nemotron.
 
 | Model | Ranked map | Probability map and data | Land right | Ocean right | Balanced accuracy |
 | --- | --- | --- | ---: | ---: | ---: |
