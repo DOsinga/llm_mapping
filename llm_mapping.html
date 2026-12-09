@@ -87,7 +87,7 @@ redirects:
 <section class="memory-earth">
     <section class="comparison">
         <h2>Results at 96 × 48</h2>
-        <p>Each model gets the same 4,608 coordinates and is asked whether each point is on land or in the ocean. In the ranked maps, green marks the 1,514 points where each model gives land the highest share of the Land and Water probability. The other 3,094 points are blue. Those counts match the reference grid.</p>
+        <p>Each model gets the same 4,608 coordinates in signed decimal degrees and is asked whether each point is on land or in the ocean. In the ranked maps, green marks the 1,514 points where each model gives land the highest share of the Land and Water probability. The other 3,094 points are blue. Those counts match the reference grid.</p>
         <p>Choose “Show probabilities” to see the scores as a gradient, with cream at an even split. The JSON records the scores for every cell.</p>
         <div class="maps">
             <figure>
@@ -187,6 +187,31 @@ redirects:
         </table>
         <p>Balanced accuracy averages the percentage of actual land points found and the percentage of actual ocean points found. Calling every point ocean would get 67.1% of all points right and 50% balanced accuracy.</p>
         <p>The prompt asks about ocean versus land and requests Water or Land. Local models score the answer tokens directly. Ripple uses MLX-LM with an empty reasoning block before the answer. GPT-4o sums the answer variants among the 20 first-token alternatives returned by OpenRouter.</p>
+    </section>
+    <section class="comparison" id="coordinate-format">
+        <h2>Why are there diagonal streaks?</h2>
+        <p>Several models gave unusually low land scores to inland points where latitude and longitude shared the same magnitude. Gemma’s relative land score at one point rose from 0.07% to 99.97% when the prompt wrote it as 65.625° N, 65.625° E.</p>
+        <p>Both maps use the same Gemma checkpoint, grid centers, answer choices, and land count. The rerun raised balanced accuracy from 70.4% to 78.4%. Among 24 land cells on the two diagonals with at least six land neighbors, Gemma went from ranking 5 as land to ranking 20 as land.</p>
+        <div class="maps">
+            <figure>
+                <h3>Gemma with signed decimal degrees</h3>
+                <img src="{{ static }}gemma-4-31b-it-water-land-centers-96x48-ranked.png" width="96" height="48"
+                     alt="Gemma’s ranked map using signed decimal degrees.">
+                <figcaption>
+                    <button type="button" data-probability-src="{{ static }}gemma-4-31b-it-water-land-centers-96x48-probability.png">Show probabilities</button>
+                    · <a href="{{ static }}gemma-4-31b-it-water-land-centers-96x48.json" download>JSON</a>
+                </figcaption>
+            </figure>
+            <figure>
+                <h3>Gemma with hemisphere letters</h3>
+                <img src="{{ static }}gemma-4-31b-it-water-land-centers-96x48-hemispheres-ranked.png" width="96" height="48"
+                     alt="Gemma’s ranked map using decimal degrees and hemisphere letters.">
+                <figcaption>
+                    <button type="button" data-probability-src="{{ static }}gemma-4-31b-it-water-land-centers-96x48-hemispheres-probability.png">Show probabilities</button>
+                    · <a href="{{ static }}gemma-4-31b-it-water-land-centers-96x48-hemispheres.json" download>JSON</a>
+                </figcaption>
+            </figure>
+        </div>
     </section>
 </section>
 

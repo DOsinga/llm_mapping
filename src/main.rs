@@ -15,7 +15,7 @@ use image::{DynamicImage, ImageFormat, Rgb, RgbImage};
 use serde::{Deserialize, Serialize};
 use tempfile::NamedTempFile;
 
-const POINT_PROMPT: &str = "At latitude {lat} and longitude {lon}, is this point on land or in the ocean? Reply with Water or Land.";
+const POINT_PROMPT: &str = "At latitude {lat}° {ns} and longitude {lon}° {ew}, is this point on land or in the ocean? Reply with Water or Land.";
 const ANSWERS: [[&str; 4]; 2] = [
     ["Water", "water", " Water", " water"],
     ["Land", "land", " Land", " land"],
@@ -61,8 +61,10 @@ fn point_question(index: u32, width: u32, height: u32) -> String {
     let lat = 90.0 - (f64::from(index / width) + 0.5) * 180.0 / f64::from(height);
     let lon = (f64::from(index % width) + 0.5) * 360.0 / f64::from(width) - 180.0;
     POINT_PROMPT
-        .replace("{lat}", &decimal(lat))
-        .replace("{lon}", &decimal(lon))
+        .replace("{lat}", &decimal(lat.abs()))
+        .replace("{ns}", if lat < 0.0 { "S" } else { "N" })
+        .replace("{lon}", &decimal(lon.abs()))
+        .replace("{ew}", if lon < 0.0 { "W" } else { "E" })
 }
 
 fn decimal(value: f64) -> String {
@@ -337,7 +339,11 @@ mod tests {
     fn writes_and_redraws_the_ranked_grid() -> Result<()> {
         assert_eq!(
             point_question(368, 48, 24),
-            "At latitude 33.75 and longitude 63.75, is this point on land or in the ocean? Reply with Water or Land."
+            "At latitude 33.75° N and longitude 63.75° E, is this point on land or in the ocean? Reply with Water or Land."
+        );
+        assert_eq!(
+            point_question(3016, 96, 48),
+            "At latitude 28.125° S and longitude 28.125° W, is this point on land or in the ocean? Reply with Water or Land."
         );
         let grid = SurfaceGrid {
             width: 2,

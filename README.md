@@ -6,7 +6,7 @@ Can a language model draw the world from latitude and longitude alone? Models ge
 
 ## Results at 96 × 48
 
-This run uses 4,608 cell centers and the answer labels Water and Land. The ranked maps use the Natural Earth reference count of 1,514 land cells.
+This table uses 4,608 cell centers in signed decimal degrees and the answer labels Water and Land. The ranked maps use the Natural Earth reference count of 1,514 land cells.
 
 GPT-4o had the highest balanced accuracy at 75.6%. Muse Glimmer led the local models at 73.7%.
 
@@ -34,9 +34,20 @@ Doubling the grid produced four times as many points. Three models used the same
 | Muse Glimmer 30B | [74.8%](static/muse-glimmer-30b-water-land-centers-48x24.json) | 73.7% |
 | Nemotron 3.5 Lightning | [61.9%](static/nemotron-3.5-lightning-water-land-centers-48x24.json) | 65.2% |
 
+## Diagonal streaks
+
+Several models scored inland points unusually low for land when latitude and longitude shared the same magnitude. Gemma’s relative land score at one point rose from 0.07% to 99.97% when the prompt used `65.625° N, 65.625° E`. The two Gemma maps use the same checkpoint, grid centers, answer choices, and land count.
+
+| Coordinate format | Ranked map | Probability map and data | Balanced accuracy |
+| --- | --- | --- | ---: |
+| Signed decimal degrees | <img src="static/gemma-4-31b-it-water-land-centers-96x48-ranked.png" width="240" alt="Gemma map using signed decimal degrees"> | [PNG](static/gemma-4-31b-it-water-land-centers-96x48-probability.png) · [JSON](static/gemma-4-31b-it-water-land-centers-96x48.json) | 70.4% |
+| Decimal degrees with hemisphere letters | <img src="static/gemma-4-31b-it-water-land-centers-96x48-hemispheres-ranked.png" width="240" alt="Gemma map using decimal degrees and hemisphere letters"> | [PNG](static/gemma-4-31b-it-water-land-centers-96x48-hemispheres-probability.png) · [JSON](static/gemma-4-31b-it-water-land-centers-96x48-hemispheres.json) | 78.4% |
+
+Among 24 land cells on the two diagonals with at least six land neighbors, Gemma went from ranking 5 as land to ranking 20 as land.
+
 ## Earlier results at 48 × 24
 
-This table uses the answer labels Ocean and Land. Comparisons with the 96 × 48 results above reflect changes in both grid size and the answer labels.
+This table uses the answer labels Ocean and Land. Comparisons with the signed-coordinate 96 × 48 table reflect changes in both grid size and the answer labels.
 
 | Model | Ranked map | Probability map and data | Land right | Ocean right | Balanced accuracy |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -64,8 +75,8 @@ toolchain with `xcodebuild -downloadComponent MetalToolchain`. Use
 cargo run --release --locked -- mlx-community/Qwen3.8-27B-4bit
 ```
 
-The command asks about the centers of a 48 × 24 grid, with `Water` standing
-for ocean. It writes three files together:
+The command asks about the centers of a 48 × 24 grid using decimal degrees and hemisphere letters.
+The label `Water` stands for ocean. The command writes three files together:
 
 - `world.png` shows the ranked land and ocean map.
 - `world-probability.png` shows the original scores as a gradient.
@@ -81,6 +92,8 @@ To use the same grid and land fraction as the 96 × 48 comparison, run:
 cargo run --release --locked -- mlx-community/Qwen3.8-27B-4bit \
   --width 96 --land-fraction 0.3285590277777778
 ```
+
+To rerun the signed-coordinate prompts in the results table, use the [CLI from commit `a39da10`](https://github.com/DOsinga/llm_mapping/tree/a39da10).
 
 To redraw those scores with 40% land, pass the generated JSON:
 
