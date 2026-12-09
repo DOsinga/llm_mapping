@@ -1585,6 +1585,7 @@ dependencies = [
  "oi-kit-inference-core",
  "oi-kit-inference-text",
  "oi-kit-providers",
+ "rustix",
  "serde",
  "serde_json",
  "tempfile",

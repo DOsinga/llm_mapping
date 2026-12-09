@@ -86,6 +86,10 @@ The CLI downloads missing Hugging Face weights. Cargo's `--release` builds
 the optimized binary, `--locked` uses the committed dependency versions, and
 `--` passes the rest of the arguments to the program.
 
+If the CLI needs to copy a checkpoint into a temporary directory on Linux,
+choose a disk-backed `TMPDIR`. A directory on the same filesystem as the
+checkpoint typically lets the CLI use hard links and avoid the copy.
+
 The Nemotron run uses the Q4_0 checkpoint from
 [`ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF`](https://huggingface.co/ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF).
 Run `cargo run --release --locked --example normalize_nemotron -- nemotron-copy.gguf`

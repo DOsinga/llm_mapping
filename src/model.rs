@@ -233,6 +233,16 @@ fn text_snapshot(path: &Path) -> Result<Option<tempfile::TempDir>> {
             let destination = snapshot.path().join(entry.file_name());
             // The checkpoint loader rejects payload symlinks outside the snapshot.
             if let Err(link_error) = fs::hard_link(&file, &destination) {
+                #[cfg(target_os = "linux")]
+                {
+                    const TMPFS_MAGIC: u32 = 0x0102_1994;
+                    const RAMFS_MAGIC: u32 = 0x8584_58f6;
+                    let fs_type = rustix::fs::statfs(snapshot.path())?.f_type as u32;
+                    ensure!(
+                        !matches!(fs_type, TMPFS_MAGIC | RAMFS_MAGIC),
+                        "cannot stage checkpoint in memory-backed temp space after a hard-link failure: {link_error}. Set TMPDIR to a disk-backed directory, ideally on the checkpoint filesystem"
+                    );
+                }
                 fs::copy(&file, &destination).with_context(|| {
                     format!(
                         "copying {} after a hard-link failure: {link_error}",
