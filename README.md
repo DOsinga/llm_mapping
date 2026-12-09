@@ -20,6 +20,9 @@ GPT-4o had the highest balanced accuracy at 75.6%. Muse Glimmer led the local mo
 | GPT-OSS 20B | <img src="static/gpt-oss-20b-water-land-centers-96x48-ranked.png" width="240" alt="GPT-OSS 20B map"> | [PNG](static/gpt-oss-20b-water-land-centers-96x48-probability.png) · [JSON](static/gpt-oss-20b-water-land-centers-96x48.json) | 54.5% | 77.7% | 66.1% |
 | Inkling 2 Mini | <img src="static/inkling-2-mini-water-land-centers-96x48-ranked.png" width="240" alt="Inkling 2 Mini map"> | [PNG](static/inkling-2-mini-water-land-centers-96x48-probability.png) · [JSON](static/inkling-2-mini-water-land-centers-96x48.json) | 48.7% | 74.9% | 61.8% |
 | GPT-4o | <img src="static/gpt-4o-water-land-centers-96x48-ranked.png" width="240" alt="GPT-4o map"> | [PNG](static/gpt-4o-water-land-centers-96x48-probability.png) · [JSON](static/gpt-4o-water-land-centers-96x48.json) | 67.2% | 83.9% | 75.6% |
+| Ripple-65B Preview (4-bit) | <img src="static/ripple-65b-preview-4bit-water-land-centers-96x48-ranked.png" width="240" alt="Ripple-65B Preview map"> | [PNG](static/ripple-65b-preview-4bit-water-land-centers-96x48-probability.png) · [JSON](static/ripple-65b-preview-4bit-water-land-centers-96x48.json) | 49.3% | 75.2% | 62.3% |
+
+Ripple ran locally with MLX-LM 0.32.2 using the same signed coordinates as the other models in this table. It scored the answer tokens after an empty reasoning block. [4-bit MLX checkpoint](https://huggingface.co/frogggias/Ripple-65B-Preview-MLX-4bit/tree/4a33b33f043f41a51ae7236edd440d64cfa7cc94)
 
 ### What changed at the higher resolution?
 
