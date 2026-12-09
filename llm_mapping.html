@@ -88,10 +88,11 @@ redirects:
     <section class="comparison">
         <h2>Equal Earth results at 120 × 60</h2>
         <p>Every model gets the same 6,348 Equal Earth cell centers in decimal degrees with hemisphere letters. Each cell represents the same area. Green marks the 1,824 points with the highest Land scores, matching the Natural Earth reference count.</p>
-        <p>1 of 8 model runs complete. The ensemble will use all eight runs. Choose “Show probabilities” to see the scores as a gradient, with cream at an even split.</p>
+        <p>2 of 8 model runs complete. The ensemble will use all eight runs. Choose “Show probabilities” to see the scores as a gradient, with cream at an even split.</p>
         <div class="maps">
             <figure><h3>Natural Earth reference</h3><img src="{{ static }}natural-earth-land-equal-earth-120x60.png" width="120" height="60" alt="Natural Earth land and ocean in the Equal Earth projection."><figcaption><a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Natural Earth land polygons</a></figcaption></figure>
             <figure><h3>GPT-4o</h3><img src="{{ static }}gpt-4o-water-land-equal-earth-120x60-ranked.png" width="120" height="60" alt="The 1,824 highest-ranked land cells for GPT-4o."><figcaption><button type="button" data-probability-src="{{ static }}gpt-4o-water-land-equal-earth-120x60-probability.png">Show probabilities</button> · <a href="{{ static }}gpt-4o-water-land-equal-earth-120x60.json" download>JSON</a></figcaption></figure>
+            <figure><h3>Ripple-65B Preview (4-bit)</h3><img src="{{ static }}ripple-65b-preview-4bit-water-land-equal-earth-120x60-ranked.png" width="120" height="60" alt="The 1,824 highest-ranked land cells for Ripple-65B Preview (4-bit)."><figcaption><button type="button" data-probability-src="{{ static }}ripple-65b-preview-4bit-water-land-equal-earth-120x60-probability.png">Show probabilities</button> · <a href="{{ static }}ripple-65b-preview-4bit-water-land-equal-earth-120x60.json" download>JSON</a></figcaption></figure>
         </div>
         <table class="scores">
             <caption>Accuracy of the ranked maps</caption>
@@ -100,6 +101,7 @@ redirects:
             </thead>
             <tbody>
                 <tr><th scope="row">GPT-4o</th><td>79.3%</td><td>91.7%</td><td>85.5%</td></tr>
+                <tr><th scope="row">Ripple-65B Preview (4-bit)</th><td>56.7%</td><td>82.6%</td><td>69.7%</td></tr>
             </tbody>
         </table>
         <p>Balanced accuracy averages the land and ocean success rates. Ripple ran with MLX-LM. GPT-4o used the first-token alternatives returned by OpenRouter.</p>
