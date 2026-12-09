@@ -6,11 +6,12 @@ Can a language model draw the world from latitude and longitude alone? Models ge
 
 ## Equal Earth results at 120 × 60
 
-Each model scores the same 6,348 cell centers using decimal degrees and hemisphere letters. The ranked maps color the 1,824 highest Land scores green, using the Natural Earth land count. 6 of 8 model runs complete. The ensemble will use all eight runs.
+Each model scores the same 6,348 cell centers using decimal degrees and hemisphere letters. The ranked maps color the 1,824 highest Land scores green, using the Natural Earth land count. 7 of 8 model runs complete. The ensemble will use all eight runs.
 
 | Model | Ranked map | Probability map and data | Land right | Ocean right | Balanced accuracy |
 | --- | --- | --- | ---: | ---: | ---: |
 | Natural Earth | <img src="static/natural-earth-land-equal-earth-120x60.png" width="240" alt="Natural Earth reference"> | | | | |
+| Qwen3.8 27B | <img src="static/qwen3.8-27b-water-land-equal-earth-120x60-ranked.png" width="240" alt="Qwen3.8 27B map"> | [PNG](static/qwen3.8-27b-water-land-equal-earth-120x60-probability.png) · [JSON](static/qwen3.8-27b-water-land-equal-earth-120x60.json) | 65.8% | 86.2% | 76.0% |
 | Gemma 4 31B IT | <img src="static/gemma-4-31b-it-water-land-equal-earth-120x60-ranked.png" width="240" alt="Gemma 4 31B IT map"> | [PNG](static/gemma-4-31b-it-water-land-equal-earth-120x60-probability.png) · [JSON](static/gemma-4-31b-it-water-land-equal-earth-120x60.json) | 65.8% | 86.2% | 76.0% |
 | Muse Glimmer 30B | <img src="static/muse-glimmer-30b-water-land-equal-earth-120x60-ranked.png" width="240" alt="Muse Glimmer 30B map"> | [PNG](static/muse-glimmer-30b-water-land-equal-earth-120x60-probability.png) · [JSON](static/muse-glimmer-30b-water-land-equal-earth-120x60.json) | 78.1% | 91.2% | 84.7% |
 | Nemotron 3.5 Lightning 30B-A3B | <img src="static/nemotron-3.5-lightning-water-land-equal-earth-120x60-ranked.png" width="240" alt="Nemotron 3.5 Lightning 30B-A3B map"> | [PNG](static/nemotron-3.5-lightning-water-land-equal-earth-120x60-probability.png) · [JSON](static/nemotron-3.5-lightning-water-land-equal-earth-120x60.json) | 55.0% | 81.9% | 68.5% |
