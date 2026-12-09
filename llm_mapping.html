@@ -89,13 +89,21 @@ redirects:
         <h2>Results at 96 × 48</h2>
         <p>Each model gets the same 4,608 coordinates and is asked whether each point is on land or in the ocean. In the ranked maps, green marks the 1,514 points where each model gives land the highest share of the Land and Water probability. The other 3,094 points are blue. Those counts match the reference grid.</p>
         <p>Choose “Show probabilities” to see the scores as a gradient, with cream at an even split. The JSON records the scores for every cell.</p>
-        <p>6 of 7 runs complete at 96 × 48.</p>
         <div class="maps">
             <figure>
                 <h3>Natural Earth reference</h3>
                 <img src="{{ static }}natural-earth-land-centers-96x48.png" width="96" height="48"
                      alt="Land and ocean at the 96 by 48 cell centers, based on Natural Earth polygons.">
                 <figcaption><a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Natural Earth land polygons</a></figcaption>
+            </figure>
+            <figure>
+                <h3>Qwen3.8 27B</h3>
+                <img src="{{ static }}qwen3.8-27b-water-land-centers-96x48-ranked.png" width="96" height="48"
+                     alt="The 1,514 cells Qwen ranks highest for land.">
+                <figcaption>
+                    <button type="button" data-probability-src="{{ static }}qwen3.8-27b-water-land-centers-96x48-probability.png">Show probabilities</button>
+                    · <a href="{{ static }}qwen3.8-27b-water-land-centers-96x48.json" download>JSON</a>
+                </figcaption>
             </figure>
             <figure>
                 <h3>Gemma 4 31B IT</h3>
@@ -158,6 +166,7 @@ redirects:
                 <tr><th scope="col">Model</th><th scope="col">Land right</th><th scope="col">Ocean right</th><th scope="col">Balanced accuracy</th></tr>
             </thead>
             <tbody>
+                <tr><th scope="row">Qwen3.8 27B</th><td>55.7%</td><td>78.3%</td><td>67.0%</td></tr>
                 <tr><th scope="row">Gemma 4 31B IT</th><td>60.3%</td><td>80.6%</td><td>70.4%</td></tr>
                 <tr><th scope="row">Muse Glimmer 30B</th><td>64.7%</td><td>82.7%</td><td>73.7%</td></tr>
                 <tr><th scope="row">Nemotron 3.5 Lightning</th><td>53.3%</td><td>77.1%</td><td>65.2%</td></tr>
@@ -169,99 +178,6 @@ redirects:
         <p>Balanced accuracy averages the percentage of actual land points found and the percentage of actual ocean points found. Calling every point ocean would get 67.1% of all points right and 50% balanced accuracy.</p>
         <p>The prompt asks about ocean versus land and requests Water or Land. Local models score the answer tokens directly. GPT-4o sums the answer variants among the 20 first-token alternatives returned by OpenRouter.</p>
     </section>
-    <details class="comparison">
-        <summary>Earlier results at 48 × 24</summary>
-        <p>Each model gets the same 1,152 coordinates and is asked whether each point is on land or in the ocean. In the ranked maps, green marks the 383 points where each model gives land the highest share of the Land and Ocean probability. The other 769 points are blue. Those counts match the reference grid.</p>
-        <p>Choose “Show probabilities” to see the scores as a gradient, with cream at an even split. The JSON has both token probabilities for every cell.</p>
-        <div class="maps">
-            <figure>
-                <h3>Natural Earth reference</h3>
-                <img src="{{ static }}natural-earth-land-centers-48x24.png" width="48" height="24"
-                     alt="Land and ocean at the 48 by 24 cell centers, based on Natural Earth polygons.">
-                <figcaption><a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Natural Earth land polygons</a></figcaption>
-            </figure>
-            <figure>
-                <h3>Qwen3.8 27B</h3>
-                <img src="{{ static }}qwen3.8-27b-land-ocean-centers-48x24-ranked.png" width="48" height="24"
-                     alt="The 383 cells Qwen ranks highest for land.">
-                <figcaption>
-                    <button type="button" data-probability-src="{{ static }}qwen3.8-27b-land-ocean-centers-48x24-probability.png">Show probabilities</button>
-                    · <a href="{{ static }}qwen3.8-27b-land-ocean-centers-48x24.json" download>JSON</a>
-                </figcaption>
-            </figure>
-            <figure>
-                <h3>Gemma 4 31B IT</h3>
-                <img src="{{ static }}gemma-4-31b-it-land-ocean-centers-48x24-ranked.png" width="48" height="24"
-                     alt="The 383 cells Gemma ranks highest for land.">
-                <figcaption>
-                    <button type="button" data-probability-src="{{ static }}gemma-4-31b-it-land-ocean-centers-48x24-probability.png">Show probabilities</button>
-                    · <a href="{{ static }}gemma-4-31b-it-land-ocean-centers-48x24.json" download>JSON</a>
-                </figcaption>
-            </figure>
-            <figure>
-                <h3>Muse Glimmer 30B</h3>
-                <img src="{{ static }}muse-glimmer-30b-land-ocean-centers-48x24-ranked.png" width="48" height="24"
-                     alt="The 383 cells Muse Glimmer ranks highest for land.">
-                <figcaption>
-                    <button type="button" data-probability-src="{{ static }}muse-glimmer-30b-land-ocean-centers-48x24-probability.png">Show probabilities</button>
-                    · <a href="{{ static }}muse-glimmer-30b-land-ocean-centers-48x24.json" download>JSON</a>
-                </figcaption>
-            </figure>
-            <figure>
-                <h3>Nemotron 3.5 Lightning 30B-A3B</h3>
-                <img src="{{ static }}nemotron-3.5-lightning-land-ocean-centers-48x24-ranked.png" width="48" height="24"
-                     alt="The 383 cells Nemotron ranks highest for land.">
-                <figcaption>
-                    <button type="button" data-probability-src="{{ static }}nemotron-3.5-lightning-land-ocean-centers-48x24-probability.png">Show probabilities</button>
-                    · <a href="{{ static }}nemotron-3.5-lightning-land-ocean-centers-48x24.json" download>JSON</a>
-                </figcaption>
-            </figure>
-            <figure>
-                <h3>GPT-OSS 20B</h3>
-                <img src="{{ static }}gpt-oss-20b-land-ocean-centers-48x24-ranked.png" width="48" height="24"
-                     alt="The 383 cells GPT-OSS ranks highest for land.">
-                <figcaption>
-                    <button type="button" data-probability-src="{{ static }}gpt-oss-20b-land-ocean-centers-48x24-probability.png">Show probabilities</button>
-                    · <a href="{{ static }}gpt-oss-20b-land-ocean-centers-48x24.json" download>JSON</a>
-                </figcaption>
-            </figure>
-            <figure>
-                <h3>Inkling 2 Mini</h3>
-                <img src="{{ static }}inkling-2-mini-land-ocean-centers-48x24-ranked.png" width="48" height="24"
-                     alt="The 383 cells Inkling ranks highest for land.">
-                <figcaption>
-                    <button type="button" data-probability-src="{{ static }}inkling-2-mini-land-ocean-centers-48x24-probability.png">Show probabilities</button>
-                    · <a href="{{ static }}inkling-2-mini-land-ocean-centers-48x24.json" download>JSON</a>
-                </figcaption>
-            </figure>
-            <figure>
-                <h3>GPT-4o</h3>
-                <img src="{{ static }}gpt-4o-land-ocean-centers-48x24-ranked.png" width="48" height="24"
-                     alt="The 383 cells GPT-4o ranks highest for land.">
-                <figcaption>
-                    <button type="button" data-probability-src="{{ static }}gpt-4o-land-ocean-centers-48x24-probability.png">Show probabilities</button>
-                    · <a href="{{ static }}gpt-4o-land-ocean-centers-48x24.json" download>JSON</a>
-                </figcaption>
-            </figure>
-        </div>
-        <table class="scores">
-            <caption>Accuracy of the ranked maps</caption>
-            <thead>
-                <tr><th scope="col">Model</th><th scope="col">Land right</th><th scope="col">Ocean right</th><th scope="col">Balanced accuracy</th></tr>
-            </thead>
-            <tbody>
-                <tr><th scope="row">Qwen3.8 27B</th><td>51.2%</td><td>75.7%</td><td>63.4%</td></tr>
-                <tr><th scope="row">Gemma 4 31B IT</th><td>63.4%</td><td>81.8%</td><td>72.6%</td></tr>
-                <tr><th scope="row">Muse Glimmer 30B</th><td>65.0%</td><td>82.6%</td><td>73.8%</td></tr>
-                <tr><th scope="row">Nemotron 3.5 Lightning</th><td>49.9%</td><td>75.0%</td><td>62.5%</td></tr>
-                <tr><th scope="row">GPT-OSS 20B</th><td>53.3%</td><td>76.7%</td><td>65.0%</td></tr>
-                <tr><th scope="row">Inkling 2 Mini</th><td>49.9%</td><td>75.0%</td><td>62.5%</td></tr>
-                <tr><th scope="row">GPT-4o</th><td>68.9%</td><td>84.5%</td><td>76.7%</td></tr>
-            </tbody>
-        </table>
-        <p>Balanced accuracy averages the percentage of actual land points found and the percentage of actual ocean points found. Calling every point ocean would get 66.8% of all points right and 50% balanced accuracy.</p>
-        <p>Qwen, Gemma, and Muse use next-token scores. Nemotron, GPT-OSS, and Inkling score the whole answer word, including when it spans several tokens. GPT-4o scores the Land and Ocean variants among the 20 first-token alternatives returned by OpenRouter.</p>
-    </details>
 </section>
 
 <script type="module">
