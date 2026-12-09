@@ -8,6 +8,8 @@ Can a language model draw the world from latitude and longitude alone? Models ge
 
 This run uses 4,608 cell centers and the answer labels Water and Land. The ranked maps use the Natural Earth reference count of 1,514 land cells.
 
+GPT-4o had the highest balanced accuracy at 75.6%. Muse Glimmer led the local models at 73.7%.
+
 | Model | Ranked map | Probability map and data | Land right | Ocean right | Balanced accuracy |
 | --- | --- | --- | ---: | ---: | ---: |
 | Natural Earth | <img src="static/natural-earth-land-centers-96x48.png" width="240" alt="Natural Earth reference map"> | | | | |
@@ -19,9 +21,19 @@ This run uses 4,608 cell centers and the answer labels Water and Land. The ranke
 | Inkling 2 Mini | <img src="static/inkling-2-mini-water-land-centers-96x48-ranked.png" width="240" alt="Inkling 2 Mini map"> | [PNG](static/inkling-2-mini-water-land-centers-96x48-probability.png) · [JSON](static/inkling-2-mini-water-land-centers-96x48.json) | 48.7% | 74.9% | 61.8% |
 | GPT-4o | <img src="static/gpt-4o-water-land-centers-96x48-ranked.png" width="240" alt="GPT-4o map"> | [PNG](static/gpt-4o-water-land-centers-96x48-probability.png) · [JSON](static/gpt-4o-water-land-centers-96x48.json) | 67.2% | 83.9% | 75.6% |
 
+### What changed at the higher resolution?
+
+Doubling the grid produced four times as many points. Three models used the same Water/Land prompt at both resolutions. Nemotron scored higher on the finer grid, while Gemma and Muse each fell by about one percentage point.
+
+| Model | 48 × 24 balanced accuracy | 96 × 48 balanced accuracy |
+| --- | ---: | ---: |
+| Gemma 4 31B IT | [71.6%](static/gemma-4-31b-it-water-land-centers-48x24.json) | 70.4% |
+| Muse Glimmer 30B | [74.8%](static/muse-glimmer-30b-water-land-centers-48x24.json) | 73.7% |
+| Nemotron 3.5 Lightning | [61.9%](static/nemotron-3.5-lightning-water-land-centers-48x24.json) | 65.2% |
+
 ## Earlier results at 48 × 24
 
-This table uses the answer labels Ocean and Land. The artifact directory also includes 48 × 24 Water/Land runs for Gemma, Muse, and Nemotron.
+This table uses the answer labels Ocean and Land. Comparisons with the 96 × 48 results above reflect changes in both grid size and the answer labels.
 
 | Model | Ranked map | Probability map and data | Land right | Ocean right | Balanced accuracy |
 | --- | --- | --- | ---: | ---: | ---: |
