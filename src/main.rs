@@ -1,6 +1,7 @@
 mod model;
 mod openrouter;
 mod progress;
+mod projection;
 
 use std::{
     fs::File,
@@ -11,7 +12,7 @@ use std::{
 
 use anyhow::{Context, Result, ensure};
 use clap::Parser;
-use image::{DynamicImage, ImageFormat, Rgb, RgbImage};
+use image::{DynamicImage, ImageFormat, Rgba, RgbaImage};
 use serde::{Deserialize, Serialize};
 use tempfile::NamedTempFile;
 
@@ -20,7 +21,7 @@ const ANSWERS: [[&str; 4]; 2] = [
     ["Water", "water", " Water", " water"],
     ["Land", "land", " Land", " land"],
 ];
-const DEFAULT_LAND_FRACTION: f64 = 383.0 / 1152.0;
+const DEFAULT_LAND_FRACTION: f64 = 0.29;
 const DEVICE: &str = if cfg!(feature = "metal") {
     "metal:0"
 } else {
@@ -36,13 +37,16 @@ struct Args {
     /// Model ID, local checkpoint, or prediction JSON to redraw
     model: String,
 
-    /// Number of longitude columns. Height is half the width
+    /// Extra prediction JSONs to average with the first
+    predictions: Vec<PathBuf>,
+
+    /// Width of the Equal Earth grid. Height is half the width
     #[arg(long, default_value_t = 48, value_parser = clap::value_parser!(u32).range(2..=3600))]
     width: u32,
 
-    /// Fraction of pixels to color as land, about 33.25% by default
-    #[arg(long, default_value_t = DEFAULT_LAND_FRACTION, hide_default_value = true)]
-    land_fraction: f64,
+    /// Land fraction inside the map (saved fraction for a redraw, otherwise 29%)
+    #[arg(long)]
+    land_fraction: Option<f64>,
 
     /// Ranked PNG path. The probability PNG and new JSON use this stem
     #[arg(short, long, default_value = "world.png")]
@@ -57,9 +61,7 @@ struct Args {
     openrouter: bool,
 }
 
-fn point_question(index: u32, width: u32, height: u32) -> String {
-    let lat = 90.0 - (f64::from(index / width) + 0.5) * 180.0 / f64::from(height);
-    let lon = (f64::from(index % width) + 0.5) * 360.0 / f64::from(width) - 180.0;
+fn point_question([lat, lon]: [f64; 2]) -> String {
     POINT_PROMPT
         .replace("{lat}", &decimal(lat.abs()))
         .replace("{ns}", if lat < 0.0 { "S" } else { "N" })
@@ -79,8 +81,10 @@ struct Surface {
     ocean_probability: f64,
     land_probability: f64,
     land_share: f64,
-    top_token: String,
-    top_token_probability: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    top_token: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    top_token_probability: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     openrouter: Option<openrouter::TokenCoverage>,
 }
@@ -119,8 +123,8 @@ impl Cell {
                 ocean_probability,
                 land_probability,
                 land_share,
-                top_token: top.0,
-                top_token_probability: top.1,
+                top_token: Some(top.0),
+                top_token_probability: Some(top.1),
                 openrouter: None,
             },
         })
@@ -131,7 +135,35 @@ impl Cell {
 struct SurfaceGrid {
     width: u32,
     height: u32,
-    cells: Vec<Cell>,
+    cells: Vec<Option<Cell>>,
+}
+
+#[derive(Deserialize)]
+struct SavedMap {
+    model: Option<String>,
+    projection: Option<String>,
+    prompt: Option<String>,
+    land_fraction: Option<f64>,
+    #[serde(flatten)]
+    grid: SurfaceGrid,
+}
+
+impl SavedMap {
+    fn read(path: &Path) -> Result<Self> {
+        let saved: Self = serde_json::from_reader(BufReader::new(File::open(path)?))
+            .with_context(|| format!("reading predictions from {}", path.display()))?;
+        ensure!(
+            saved
+                .grid
+                .cells
+                .iter()
+                .flatten()
+                .all(|cell| (0.0..=1.0).contains(&cell.surface.land_share)),
+            "{} contains invalid Land scores",
+            path.display()
+        );
+        Ok(saved)
+    }
 }
 
 #[derive(Serialize)]
@@ -139,46 +171,66 @@ struct Map<'a> {
     model: &'a str,
     revision: Option<String>,
     land_fraction: f64,
-    projection: &'static str,
+    projection: &'a str,
     method: &'static str,
-    prompt: &'static str,
+    prompt: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    members: Option<&'a [String]>,
     #[serde(flatten)]
     grid: &'a SurfaceGrid,
 }
 
 impl SurfaceGrid {
     fn save(&self, land_fraction: f64, output: &Path, map: Option<&Map>) -> Result<()> {
+        ensure!(
+            (0.0..=1.0).contains(&land_fraction),
+            "land fraction must be between 0 and 1"
+        );
         let expected = u64::from(self.width) * u64::from(self.height);
         ensure!(
             expected > 0 && expected == self.cells.len() as u64,
             "prediction count does not match the grid dimensions"
         );
+        let mut order: Vec<_> = self
+            .cells
+            .iter()
+            .enumerate()
+            .filter_map(|(index, cell)| cell.as_ref().map(|cell| (index, cell.surface.land_share)))
+            .collect();
         ensure!(
-            self.cells
-                .iter()
-                .all(|cell| (0.0..=1.0).contains(&cell.surface.land_share)),
+            !order.is_empty(),
+            "expected at least one cell inside the map"
+        );
+        ensure!(
+            order.iter().all(|(_, share)| (0.0..=1.0).contains(share)),
             "expected relative land probabilities between 0 and 1"
         );
-        let land_cells = (land_fraction * self.cells.len() as f64).round() as usize;
-        let mut order: Vec<_> = (0..self.cells.len()).collect();
-        order.sort_by(|&a, &b| {
-            self.cells[b]
-                .surface
-                .land_share
-                .total_cmp(&self.cells[a].surface.land_share)
-        });
+        let land_cells = (land_fraction * order.len() as f64).round() as usize;
+        let has_mask = order.len() != self.cells.len();
+        order.sort_by(|(_, a), (_, b)| b.total_cmp(a));
         let mut land = vec![false; self.cells.len()];
-        for index in order.into_iter().take(land_cells) {
+        for (index, _) in order.into_iter().take(land_cells) {
             land[index] = true;
         }
 
-        let index = |x: u32, y: u32| x as usize + y as usize * self.width as usize;
-        let ranked = RgbImage::from_fn(self.width, self.height, |x, y| {
-            Rgb(if land[index(x, y)] { LAND } else { OCEAN })
-        });
-        let probabilities = RgbImage::from_fn(self.width, self.height, |x, y| {
-            Rgb(self.cells[index(x, y)].surface.color())
-        });
+        let render = |paint: &dyn Fn(usize, &Surface) -> [u8; 3]| {
+            let pixels = RgbaImage::from_fn(self.width, self.height, |x, y| {
+                let index = (x + y * self.width) as usize;
+                let Some(cell) = &self.cells[index] else {
+                    return Rgba([0; 4]);
+                };
+                let [r, g, b] = paint(index, &cell.surface);
+                Rgba([r, g, b, 255])
+            });
+            let image = DynamicImage::ImageRgba8(pixels);
+            if has_mask {
+                image
+            } else {
+                DynamicImage::ImageRgb8(image.into_rgb8())
+            }
+        };
+        let ranked = render(&|index, _| if land[index] { LAND } else { OCEAN });
+        let probabilities = render(&|_, surface| surface.color());
         let dir = output
             .parent()
             .filter(|dir| !dir.as_os_str().is_empty())
@@ -207,16 +259,95 @@ impl SurfaceGrid {
     }
 }
 
-fn png_file(dir: &Path, image: RgbImage) -> Result<NamedTempFile> {
+fn average_maps(first: SavedMap, others: &[PathBuf], fraction: f64, output: &Path) -> Result<()> {
+    let SavedMap {
+        model,
+        projection,
+        prompt,
+        grid: SurfaceGrid {
+            width,
+            height,
+            cells,
+        },
+        ..
+    } = first;
+    let projection = projection
+        .as_deref()
+        .context("missing projection in the first map")?;
+    let prompt = prompt
+        .as_deref()
+        .context("missing prompt in the first map")?;
+    let mut members = vec![model.context("missing model name in the first map")?];
+    let mut sums: Vec<_> = cells
+        .into_iter()
+        .map(|cell| cell.map(|cell| cell.surface.land_share))
+        .collect();
+    for path in others {
+        let next = SavedMap::read(path)?;
+        ensure!(
+            next.projection.as_deref() == Some(projection)
+                && next.prompt.as_deref() == Some(prompt)
+                && next.grid.width == width
+                && next.grid.height == height
+                && next.grid.cells.len() == sums.len(),
+            "{} must use the same grid and prompt as the first map",
+            path.display()
+        );
+        members.push(next.model.context("missing model name")?);
+        for (sum, cell) in sums.iter_mut().zip(next.grid.cells) {
+            match (sum, cell) {
+                (Some(sum), Some(cell)) => *sum += cell.surface.land_share,
+                (None, None) => {}
+                _ => anyhow::bail!("{} has a different map outline", path.display()),
+            }
+        }
+    }
+    let grid = SurfaceGrid {
+        width,
+        height,
+        cells: sums
+            .into_iter()
+            .map(|sum| {
+                sum.map(|sum| {
+                    let land_share = sum / members.len() as f64;
+                    Cell {
+                        surface: Surface {
+                            ocean_probability: 1.0 - land_share,
+                            land_probability: land_share,
+                            land_share,
+                            top_token: None,
+                            top_token_probability: None,
+                            openrouter: None,
+                        },
+                    }
+                })
+            })
+            .collect(),
+    };
+    let map = Map {
+        model: "Ensemble",
+        revision: None,
+        land_fraction: fraction,
+        projection,
+        method: "mean relative Land score across the member models",
+        prompt,
+        members: Some(&members),
+        grid: &grid,
+    };
+    grid.save(fraction, output, Some(&map))
+}
+
+fn png_file(dir: &Path, image: DynamicImage) -> Result<NamedTempFile> {
     let mut file = NamedTempFile::new_in(dir)?;
-    DynamicImage::ImageRgb8(image).write_to(file.as_file_mut(), ImageFormat::Png)?;
+    image.write_to(file.as_file_mut(), ImageFormat::Png)?;
     Ok(file)
 }
 
 fn main() -> Result<()> {
     let args = Args::parse();
     ensure!(
-        (0.0..=1.0).contains(&args.land_fraction),
+        args.land_fraction
+            .is_none_or(|value| (0.0..=1.0).contains(&value)),
         "land fraction must be between 0 and 1"
     );
     ensure!(
@@ -231,16 +362,29 @@ fn main() -> Result<()> {
         .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
         && !args.openrouter
     {
-        let grid: SurfaceGrid = serde_json::from_reader(BufReader::new(File::open(input)?))
-            .context("reading saved land and ocean predictions")?;
-        grid.save(args.land_fraction, &args.output, None)?;
+        let saved = SavedMap::read(input)?;
+        let fraction = args
+            .land_fraction
+            .or(saved.land_fraction)
+            .unwrap_or(DEFAULT_LAND_FRACTION);
+        if args.predictions.is_empty() {
+            saved.grid.save(fraction, &args.output, None)?;
+        } else {
+            average_maps(saved, &args.predictions, fraction, &args.output)?;
+        }
         println!("{}", args.output.display());
         return Ok(());
     }
+    ensure!(
+        args.predictions.is_empty(),
+        "averaging requires saved prediction JSONs"
+    );
 
     let width = args.width;
     let height = width / 2;
-    let total = width * height;
+    let fraction = args.land_fraction.unwrap_or(DEFAULT_LAND_FRACTION);
+    let centers = projection::cell_centers(width, height);
+    let total = centers.iter().flatten().count() as u32;
     let (checkpoint, revision, method) = if args.openrouter {
         (
             None,
@@ -260,15 +404,18 @@ fn main() -> Result<()> {
         "revision": revision,
         "width": width,
         "height": height,
+        "projection": projection::NAME,
         "prompt": POINT_PROMPT,
         "method": method,
     });
     let (mut progress, mut cells) =
-        progress::Progress::open(&args.output, &identity, total as usize)?;
+        progress::Progress::open(&args.output, &identity, centers.len())?;
     let mut indices = cells
         .iter()
         .enumerate()
-        .filter_map(|(index, cell)| cell.is_none().then_some(index as u32))
+        .filter_map(|(index, cell)| {
+            (centers[index].is_some() && cell.is_none()).then_some(index as u32)
+        })
         .collect::<Vec<_>>()
         .into_iter();
     let mut scored = total - indices.len() as u32;
@@ -280,7 +427,7 @@ fn main() -> Result<()> {
     } else {
         DEVICE
     };
-    eprintln!("Scoring {width} × {height} cells on {backend}");
+    eprintln!("Scoring {total} points on a {width} × {height} Equal Earth grid on {backend}");
     let start = Instant::now();
     let mut on_cell = |index: u32, cell: Cell| {
         progress.record(index, &cell)?;
@@ -297,7 +444,7 @@ fn main() -> Result<()> {
     if indices.len() != 0 {
         let locations = indices
             .clone()
-            .map(|index| point_question(index, width, height));
+            .map(|index| point_question(centers[index as usize].unwrap()));
         if let Some(checkpoint) = checkpoint {
             model::score_grid(&checkpoint, DEVICE, locations, |water, land, top| {
                 let index = indices.next().context("model returned too many cells")?;
@@ -308,24 +455,29 @@ fn main() -> Result<()> {
         }
     }
 
+    ensure!(
+        centers
+            .iter()
+            .zip(&cells)
+            .all(|(point, cell)| point.is_some() == cell.is_some()),
+        "model scores do not cover the map outline"
+    );
     let grid = SurfaceGrid {
         width,
         height,
-        cells: cells
-            .into_iter()
-            .collect::<Option<_>>()
-            .context("model left cells unscored")?,
+        cells,
     };
     let map = Map {
         model: &args.model,
         revision,
-        land_fraction: args.land_fraction,
-        projection: "equirectangular, cell centers, north to south then west to east",
+        land_fraction: fraction,
+        projection: projection::NAME,
         method,
         prompt: POINT_PROMPT,
+        members: None,
         grid: &grid,
     };
-    grid.save(args.land_fraction, &args.output, Some(&map))?;
+    grid.save(fraction, &args.output, Some(&map))?;
     progress.finish()?;
     println!("{}", args.output.display());
     Ok(())
@@ -338,11 +490,11 @@ mod tests {
     #[test]
     fn writes_and_redraws_the_ranked_grid() -> Result<()> {
         assert_eq!(
-            point_question(368, 48, 24),
+            point_question([33.75, 63.75]),
             "At latitude 33.75° N and longitude 63.75° E, is this point on land or in the ocean? Reply with Water or Land."
         );
         assert_eq!(
-            point_question(3016, 96, 48),
+            point_question([-28.125, -28.125]),
             "At latitude 28.125° S and longitude 28.125° W, is this point on land or in the ocean? Reply with Water or Land."
         );
         let grid = SurfaceGrid {
@@ -350,21 +502,22 @@ mod tests {
             height: 2,
             cells: [0.75, 0.25, 0.75, 0.5]
                 .into_iter()
-                .map(|land| Cell::from_surface(1.0 - land, land, ("Other".into(), 0.25)))
+                .map(|land| Cell::from_surface(1.0 - land, land, ("Other".into(), 0.25)).map(Some))
                 .collect::<Result<_>>()?,
         };
         let map = Map {
             model: "fixture",
             revision: None,
-            land_fraction: DEFAULT_LAND_FRACTION,
+            land_fraction: 0.3,
             projection: "equirectangular",
             method: "fixed fixture",
             prompt: POINT_PROMPT,
+            members: None,
             grid: &grid,
         };
         let dir = tempfile::tempdir()?;
         let output = dir.path().join("world.png");
-        grid.save(DEFAULT_LAND_FRACTION, &output, Some(&map))?;
+        grid.save(0.3, &output, Some(&map))?;
         let pixels = image::open(&output)?.into_rgb8().into_raw();
         assert_eq!(pixels, [LAND, OCEAN, OCEAN, OCEAN].concat());
         let probabilities = image::open(dir.path().join("world-probability.png"))?.into_rgb8();
@@ -379,6 +532,48 @@ mod tests {
             image::open(redraw)?.into_rgb8().into_raw(),
             [LAND, OCEAN, LAND, OCEAN].concat()
         );
+        Ok(())
+    }
+
+    #[test]
+    fn averages_equal_earth_maps_inside_the_outline() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let first = dir.path().join("first.json");
+        let second = dir.path().join("second.json");
+        for (path, model, values) in [
+            (&first, "first", [0.8, 0.9, 0.2]),
+            (&second, "second", [0.8, 0.1, 0.6]),
+        ] {
+            let mut cells = vec![None];
+            for land in values {
+                cells.push(Some(Cell::from_surface(
+                    1.0 - land,
+                    land,
+                    ("Land".into(), land),
+                )?));
+            }
+            serde_json::to_writer(
+                File::create(path)?,
+                &serde_json::json!({
+                    "model": model,
+                    "width": 2,
+                    "height": 2,
+                    "projection": projection::NAME,
+                    "prompt": POINT_PROMPT,
+                    "cells": cells,
+                }),
+            )?;
+        }
+        let output = dir.path().join("average.png");
+        average_maps(SavedMap::read(&first)?, &[second], 0.4, &output)?;
+        let ranked = image::open(&output)?.into_rgba8();
+        assert_eq!(ranked.get_pixel(0, 0).0, [0; 4]);
+        assert_eq!(ranked.get_pixel(1, 0).0, [52, 139, 110, 255]);
+        assert_eq!(ranked.get_pixel(0, 1).0, [25, 52, 77, 255]);
+        let report: serde_json::Value =
+            serde_json::from_reader(File::open(output.with_extension("json"))?)?;
+        assert_eq!(report["members"], serde_json::json!(["first", "second"]));
+        assert_eq!(report["cells"][2]["surface"]["land_share"], 0.5);
         Ok(())
     }
 }

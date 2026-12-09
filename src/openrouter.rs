@@ -183,7 +183,7 @@ mod tests {
         let coverage = surface.openrouter.context("missing OpenRouter coverage")?;
         assert_eq!(surface.ocean_probability, 0.0);
         assert!((surface.land_probability - 0.9).abs() < 1e-10);
-        assert_eq!(surface.top_token, "Land");
+        assert_eq!(surface.top_token.as_deref(), Some("Land"));
         assert_eq!(coverage.observed_land_variants, 2);
         assert_eq!(coverage.observed_ocean_variants, 0);
         assert_eq!(coverage.lowest_alternative_logprob, 0.09_f64.ln());

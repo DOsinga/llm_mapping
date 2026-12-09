@@ -75,25 +75,27 @@ toolchain with `xcodebuild -downloadComponent MetalToolchain`. Use
 cargo run --release --locked -- mlx-community/Qwen3.8-27B-4bit
 ```
 
-The command asks about the centers of a 48 × 24 grid using decimal degrees and hemisphere letters.
-The label `Water` stands for ocean. The command writes three files together:
+The command asks about cell centers on a 48 × 24 Equal Earth grid using decimal degrees and hemisphere letters.
+The label `Water` stands for ocean. It writes three files together:
 
 - `world.png` shows the ranked land and ocean map.
 - `world-probability.png` shows the original scores as a gradient.
 - `world.json` stores the prompt, checkpoint revision, and scores for every
   cell. The Water score is stored as `surface.ocean_probability`.
 
+Cells outside the Equal Earth outline are transparent in the PNGs and `null` in the JSON.
+
 Interrupted runs resume from their saved cells when you repeat the command
 with the same output path.
 
-To use the same grid and land fraction as the 96 × 48 comparison, run:
+To use the 120 × 60 Equal Earth grid and its Natural Earth land fraction, run:
 
 ```sh
 cargo run --release --locked -- mlx-community/Qwen3.8-27B-4bit \
-  --width 96 --land-fraction 0.3285590277777778
+  --width 120 --land-fraction 0.28733459357277885
 ```
 
-To rerun the signed-coordinate prompts in the results table, use the [CLI from commit `a39da10`](https://github.com/DOsinga/llm_mapping/tree/a39da10).
+The 96 × 48 runs used the equirectangular grid. [Earlier CLI and results](https://github.com/DOsinga/llm_mapping/tree/ce881fa)
 
 To redraw those scores with 40% land, pass the generated JSON:
 
@@ -101,10 +103,16 @@ To redraw those scores with 40% land, pass the generated JSON:
 cargo run --release --locked -- world.json --land-fraction 0.4 --output reranked.png
 ```
 
+Pass multiple prediction files to average their relative Land scores on the same grid:
+
+```sh
+cargo run --release --locked -- gemma.json muse.json qwen.json --output ensemble.png
+```
+
 | Option | What it changes |
 | --- | --- |
 | `--width 48` | Grid width. The height is half the width. |
-| `--land-fraction` | Share of pixels to color land, from 0 to 1. The default is 383/1,152 (about 33.25%), from the reference grid. |
+| `--land-fraction` | Share of cells inside the map to color land, from 0 to 1. Defaults to 29% for new runs and the saved value for a redraw or ensemble. |
 | `--output world.png` | Filename for the ranked map. The other outputs share its stem. |
 | `--revision` | Hugging Face branch, tag, or commit to load. |
 | `--openrouter` | Use an OpenRouter model ID and the `OPENROUTER_API_KEY` environment variable. |
