@@ -6,12 +6,13 @@ Can a language model draw the world from latitude and longitude alone? Models ge
 
 ## Equal Earth results at 180 × 90
 
-Each model scores the same 14,276 cell centers using decimal degrees and hemisphere letters. Each cell covers the same area on Earth. The ranked maps color the 4,129 highest Land scores green, using the Natural Earth land count. 1 of 8 model runs complete. The ensemble will use all eight runs.
+Each model scores the same 14,276 cell centers using decimal degrees and hemisphere letters. Each cell covers the same area on Earth. The ranked maps color the 4,129 highest Land scores green, using the Natural Earth land count. 2 of 8 model runs complete. The ensemble will use all eight runs.
 
 | Model | Ranked map | Probability map and data | Land right | Ocean right | Balanced accuracy |
 | --- | --- | --- | ---: | ---: | ---: |
 | Natural Earth | <img src="static/natural-earth-land-equal-earth-180x90.png" width="360" alt="Natural Earth reference"> | | | | |
 | GPT-4o | <img src="static/gpt-4o-water-land-equal-earth-180x90-ranked.png" width="360" alt="GPT-4o map"> | [PNG](static/gpt-4o-water-land-equal-earth-180x90-probability.png) · [JSON](static/gpt-4o-water-land-equal-earth-180x90.json) | 78.8% | 91.4% | 85.1% |
+| Ripple-65B Preview (4-bit) | <img src="static/ripple-65b-preview-4bit-water-land-equal-earth-180x90-ranked.png" width="360" alt="Ripple-65B Preview (4-bit) map"> | [PNG](static/ripple-65b-preview-4bit-water-land-equal-earth-180x90-probability.png) · [JSON](static/ripple-65b-preview-4bit-water-land-equal-earth-180x90.json) | 55.8% | 82.0% | 68.9% |
 
 Balanced accuracy averages the land and ocean success rates. The probability maps show Land probability divided by the combined Land and Water probability. The local models score the answer tokens using the model's log probabilities. Ripple ran with MLX-LM 0.32.2 and an empty reasoning block before the answer.
 
