@@ -6,7 +6,7 @@ Can a language model draw the world from latitude and longitude alone? Models ge
 
 ## Equal Earth results at 180 × 90
 
-Each model scores the same 14,276 cell centers using decimal degrees and hemisphere letters. Each cell covers the same area on Earth. The ranked maps color the 4,129 highest Land scores green, using the Natural Earth land count. 6 of 8 model runs complete. The ensemble will use all eight runs.
+Each model scores the same 14,276 cell centers using decimal degrees and hemisphere letters. Each cell covers the same area on Earth. The ranked maps color the 4,129 highest Land scores green, using the Natural Earth land count. 7 of 8 model runs complete. The ensemble will use all eight runs.
 
 | Model | Ranked map | Probability map and data | Land right | Ocean right | Balanced accuracy |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -14,6 +14,7 @@ Each model scores the same 14,276 cell centers using decimal degrees and hemisph
 | GPT-4o | <img src="static/gpt-4o-water-land-equal-earth-180x90-ranked.png" width="360" alt="GPT-4o map"> | [PNG](static/gpt-4o-water-land-equal-earth-180x90-probability.png) · [JSON](static/gpt-4o-water-land-equal-earth-180x90.json) | 78.8% | 91.4% | 85.1% |
 | Muse Glimmer 30B | <img src="static/muse-glimmer-30b-water-land-equal-earth-180x90-ranked.png" width="360" alt="Muse Glimmer 30B map"> | [PNG](static/muse-glimmer-30b-water-land-equal-earth-180x90-probability.png) · [JSON](static/muse-glimmer-30b-water-land-equal-earth-180x90.json) | 77.9% | 91.0% | 84.5% |
 | Gemma 4 31B IT | <img src="static/gemma-4-31b-it-water-land-equal-earth-180x90-ranked.png" width="360" alt="Gemma 4 31B IT map"> | [PNG](static/gemma-4-31b-it-water-land-equal-earth-180x90-probability.png) · [JSON](static/gemma-4-31b-it-water-land-equal-earth-180x90.json) | 66.2% | 86.2% | 76.2% |
+| Qwen3.8 27B | <img src="static/qwen3.8-27b-water-land-equal-earth-180x90-ranked.png" width="360" alt="Qwen3.8 27B map"> | [PNG](static/qwen3.8-27b-water-land-equal-earth-180x90-probability.png) · [JSON](static/qwen3.8-27b-water-land-equal-earth-180x90.json) | 65.3% | 85.9% | 75.6% |
 | Ripple-65B Preview (4-bit) | <img src="static/ripple-65b-preview-4bit-water-land-equal-earth-180x90-ranked.png" width="360" alt="Ripple-65B Preview (4-bit) map"> | [PNG](static/ripple-65b-preview-4bit-water-land-equal-earth-180x90-probability.png) · [JSON](static/ripple-65b-preview-4bit-water-land-equal-earth-180x90.json) | 55.8% | 82.0% | 68.9% |
 | GPT-OSS 20B | <img src="static/gpt-oss-20b-water-land-equal-earth-180x90-ranked.png" width="360" alt="GPT-OSS 20B map"> | [PNG](static/gpt-oss-20b-water-land-equal-earth-180x90-probability.png) · [JSON](static/gpt-oss-20b-water-land-equal-earth-180x90.json) | 55.1% | 81.7% | 68.4% |
 | Nemotron 3.5 Lightning 30B-A3B | <img src="static/nemotron-3.5-lightning-water-land-equal-earth-180x90-ranked.png" width="360" alt="Nemotron 3.5 Lightning 30B-A3B map"> | [PNG](static/nemotron-3.5-lightning-water-land-equal-earth-180x90-probability.png) · [JSON](static/nemotron-3.5-lightning-water-land-equal-earth-180x90.json) | 55.0% | 81.7% | 68.3% |
