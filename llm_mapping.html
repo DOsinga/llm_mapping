@@ -126,11 +126,12 @@ redirects:
     <section class="comparison">
         <h2>Equal Earth results at 180 × 90</h2>
         <p>Every model gets the same 14,276 Equal Earth cell centers in decimal degrees with hemisphere letters. Each cell represents the same area. Green marks the 4,129 points with the highest Land scores, matching the Natural Earth reference count.</p>
-        <p>2 of 8 model runs complete. The ensemble will use all eight runs. The probability view shows those scores as a gradient, with cream at an even split.</p>
+        <p>3 of 8 model runs complete. The ensemble will use all eight runs. The probability view shows those scores as a gradient, with cream at an even split.</p>
         <button id="all-map-probabilities" type="button" aria-pressed="false" hidden>Show all probabilities</button>
         <div class="maps">
             <figure><h3>Natural Earth reference</h3><img src="{{ static }}natural-earth-land-equal-earth-180x90.png" width="180" height="90" alt="Natural Earth land and ocean in the Equal Earth projection."><figcaption><a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Natural Earth land polygons</a></figcaption></figure>
             <figure><h3>GPT-4o</h3><img src="{{ static }}gpt-4o-water-land-equal-earth-180x90-ranked.png" width="180" height="90" alt="The 4,129 highest-ranked land cells for GPT-4o."><figcaption><button type="button" aria-pressed="false" data-probability-src="{{ static }}gpt-4o-water-land-equal-earth-180x90-probability.png">Show probabilities</button> · <a href="{{ static }}gpt-4o-water-land-equal-earth-180x90.json" download>JSON</a></figcaption></figure>
+            <figure><h3>Gemma 4 31B IT</h3><img src="{{ static }}gemma-4-31b-it-water-land-equal-earth-180x90-ranked.png" width="180" height="90" alt="The 4,129 highest-ranked land cells for Gemma 4 31B IT."><figcaption><button type="button" aria-pressed="false" data-probability-src="{{ static }}gemma-4-31b-it-water-land-equal-earth-180x90-probability.png">Show probabilities</button> · <a href="{{ static }}gemma-4-31b-it-water-land-equal-earth-180x90.json" download>JSON</a></figcaption></figure>
             <figure><h3>Ripple-65B Preview (4-bit)</h3><img src="{{ static }}ripple-65b-preview-4bit-water-land-equal-earth-180x90-ranked.png" width="180" height="90" alt="The 4,129 highest-ranked land cells for Ripple-65B Preview (4-bit)."><figcaption><button type="button" aria-pressed="false" data-probability-src="{{ static }}ripple-65b-preview-4bit-water-land-equal-earth-180x90-probability.png">Show probabilities</button> · <a href="{{ static }}ripple-65b-preview-4bit-water-land-equal-earth-180x90.json" download>JSON</a></figcaption></figure>
         </div>
         <div class="score-scroll" role="region" aria-labelledby="map-scores" tabindex="0">
@@ -141,6 +142,7 @@ redirects:
                 </thead>
                 <tbody>
                     <tr><th scope="row">GPT-4o</th><td>78.8%</td><td>91.4%</td><td>85.1%</td></tr>
+                    <tr><th scope="row">Gemma 4 31B IT</th><td>66.2%</td><td>86.2%</td><td>76.2%</td></tr>
                     <tr><th scope="row">Ripple-65B Preview (4-bit)</th><td>55.8%</td><td>82.0%</td><td>68.9%</td></tr>
                 </tbody>
             </table>
