@@ -4,30 +4,20 @@ Can a language model draw the world from latitude and longitude alone? Models ge
 
 [Explore the interactive comparison on douwe.com](https://douwe.com/projects/llm_mapping)
 
-## Equal Earth results at 120 × 60
+## Equal Earth results at 180 × 90
 
-Each model scores the same 6,348 cell centers using decimal degrees and hemisphere letters. The ranked maps color the 1,824 highest Land scores green, using the Natural Earth land count. The ensemble gives every model equal weight by averaging their relative Land scores at each point.
+Each model scores the same 14,276 cell centers using decimal degrees and hemisphere letters. Each cell covers the same area on Earth. The ranked maps color the 4,129 highest Land scores green, using the Natural Earth land count. 1 of 8 model runs complete. The ensemble will use all eight runs.
 
 | Model | Ranked map | Probability map and data | Land right | Ocean right | Balanced accuracy |
 | --- | --- | --- | ---: | ---: | ---: |
-| Natural Earth | <img src="static/natural-earth-land-equal-earth-120x60.png" width="240" alt="Natural Earth reference"> | | | | |
-| Ensemble | <img src="static/ensemble-water-land-equal-earth-120x60-ranked.png" width="240" alt="Ensemble map"> | [PNG](static/ensemble-water-land-equal-earth-120x60-probability.png) · [JSON](static/ensemble-water-land-equal-earth-120x60.json) | 75.1% | 89.9% | 82.5% |
-| GPT-4o | <img src="static/gpt-4o-water-land-equal-earth-120x60-ranked.png" width="240" alt="GPT-4o map"> | [PNG](static/gpt-4o-water-land-equal-earth-120x60-probability.png) · [JSON](static/gpt-4o-water-land-equal-earth-120x60.json) | 79.3% | 91.7% | 85.5% |
-| Muse Glimmer 30B | <img src="static/muse-glimmer-30b-water-land-equal-earth-120x60-ranked.png" width="240" alt="Muse Glimmer 30B map"> | [PNG](static/muse-glimmer-30b-water-land-equal-earth-120x60-probability.png) · [JSON](static/muse-glimmer-30b-water-land-equal-earth-120x60.json) | 78.1% | 91.2% | 84.7% |
-| Gemma 4 31B IT | <img src="static/gemma-4-31b-it-water-land-equal-earth-120x60-ranked.png" width="240" alt="Gemma 4 31B IT map"> | [PNG](static/gemma-4-31b-it-water-land-equal-earth-120x60-probability.png) · [JSON](static/gemma-4-31b-it-water-land-equal-earth-120x60.json) | 65.8% | 86.2% | 76.0% |
-| Qwen3.8 27B | <img src="static/qwen3.8-27b-water-land-equal-earth-120x60-ranked.png" width="240" alt="Qwen3.8 27B map"> | [PNG](static/qwen3.8-27b-water-land-equal-earth-120x60-probability.png) · [JSON](static/qwen3.8-27b-water-land-equal-earth-120x60.json) | 65.8% | 86.2% | 76.0% |
-| Ripple-65B Preview (4-bit) | <img src="static/ripple-65b-preview-4bit-water-land-equal-earth-120x60-ranked.png" width="240" alt="Ripple-65B Preview (4-bit) map"> | [PNG](static/ripple-65b-preview-4bit-water-land-equal-earth-120x60-probability.png) · [JSON](static/ripple-65b-preview-4bit-water-land-equal-earth-120x60.json) | 56.7% | 82.6% | 69.7% |
-| GPT-OSS 20B | <img src="static/gpt-oss-20b-water-land-equal-earth-120x60-ranked.png" width="240" alt="GPT-OSS 20B map"> | [PNG](static/gpt-oss-20b-water-land-equal-earth-120x60-probability.png) · [JSON](static/gpt-oss-20b-water-land-equal-earth-120x60.json) | 55.5% | 82.1% | 68.8% |
-| Nemotron 3.5 Lightning 30B-A3B | <img src="static/nemotron-3.5-lightning-water-land-equal-earth-120x60-ranked.png" width="240" alt="Nemotron 3.5 Lightning 30B-A3B map"> | [PNG](static/nemotron-3.5-lightning-water-land-equal-earth-120x60-probability.png) · [JSON](static/nemotron-3.5-lightning-water-land-equal-earth-120x60.json) | 55.0% | 81.9% | 68.5% |
-| Inkling 2 Mini | <img src="static/inkling-2-mini-water-land-equal-earth-120x60-ranked.png" width="240" alt="Inkling 2 Mini map"> | [PNG](static/inkling-2-mini-water-land-equal-earth-120x60-probability.png) · [JSON](static/inkling-2-mini-water-land-equal-earth-120x60.json) | 53.3% | 81.2% | 67.2% |
+| Natural Earth | <img src="static/natural-earth-land-equal-earth-180x90.png" width="360" alt="Natural Earth reference"> | | | | |
+| GPT-4o | <img src="static/gpt-4o-water-land-equal-earth-180x90-ranked.png" width="360" alt="GPT-4o map"> | [PNG](static/gpt-4o-water-land-equal-earth-180x90-probability.png) · [JSON](static/gpt-4o-water-land-equal-earth-180x90.json) | 78.8% | 91.4% | 85.1% |
 
 Balanced accuracy averages the land and ocean success rates. The probability maps show Land probability divided by the combined Land and Water probability. The local models score the answer tokens using the model's log probabilities. Ripple ran with MLX-LM 0.32.2 and an empty reasoning block before the answer.
 
-GPT-4o scores the first visible token and up to 20 alternatives returned by OpenRouter. Land was absent from that set in 3,236 cells, and Water was absent in 169. Missing answer tokens contribute zero, so redrawing GPT-4o with a land fraction above roughly 49% can put the cutoff inside the zero-score tie. Cells with equal scores follow grid order, north to south and west to east.
+GPT-4o scores the first visible token and up to 20 alternatives returned by OpenRouter. Land was absent from that set in 7,151 cells, and Water was absent in 424. Missing answer tokens contribute zero, so redrawing GPT-4o with a land fraction above 49.9% can put the cutoff inside the zero-score tie. Cells with equal scores follow grid order, north to south and west to east.
 
-The ensemble averages each model's Land scores directly. The models' mean scores range from 19.8% for Inkling to 52.4% for Qwen, so equal weighting can combine scores with very different baselines. The resulting ensemble scored 82.5% balanced accuracy.
-
-The earlier maps and data are in [the archive](archive/equirectangular/). [Earlier equirectangular comparison](https://github.com/DOsinga/llm_mapping/tree/ce881fa)
+The [120 × 60 Equal Earth comparison](https://github.com/DOsinga/llm_mapping/tree/2abc2d5) preserves the previous results, and its [original artifacts](static/) remain in this checkout. The [older equirectangular results](https://github.com/DOsinga/llm_mapping/tree/ce881fa) are also in [the archive](archive/equirectangular/).
 
 ## Run it
 
@@ -52,11 +42,11 @@ Cells outside the Equal Earth outline are transparent in the PNGs and `null` in 
 Interrupted runs resume from their saved cells when you repeat the command
 with the same output path.
 
-To use the 120 × 60 Equal Earth grid and its Natural Earth land fraction, run:
+To use the 180 × 90 Equal Earth grid and its Natural Earth land fraction, run:
 
 ```sh
 cargo run --release --locked -- mlx-community/Qwen3.8-27B-4bit \
-  --width 120 --land-fraction 0.28733459357277885
+  --width 180 --land-fraction 0.28922667413841413
 ```
 
 The 96 × 48 runs used the equirectangular grid. [Earlier CLI and results](https://github.com/DOsinga/llm_mapping/tree/ce881fa)
