@@ -6,11 +6,12 @@ Can a language model draw the world from latitude and longitude alone? Models ge
 
 ## Equal Earth results at 180 × 90
 
-Each model scores the same 14,276 cell centers using decimal degrees and hemisphere letters. Each cell covers the same area on Earth. The ranked maps color the 4,129 highest Land scores green, using the Natural Earth land count. 7 of 8 model runs complete. The ensemble will use all eight runs.
+Each model scores the same 14,276 cell centers using decimal degrees and hemisphere letters. Each cell covers the same area on Earth. The ranked maps color the 4,129 highest Land scores green, using the Natural Earth land count. The ensemble gives every model equal weight by averaging their relative Land scores at each point.
 
 | Model | Ranked map | Probability map and data | Land right | Ocean right | Balanced accuracy |
 | --- | --- | --- | ---: | ---: | ---: |
 | Natural Earth | <img src="static/natural-earth-land-equal-earth-180x90.png" width="360" alt="Natural Earth reference"> | | | | |
+| Ensemble | <img src="static/ensemble-water-land-equal-earth-180x90-ranked.png" width="360" alt="Ensemble map"> | [PNG](static/ensemble-water-land-equal-earth-180x90-probability.png) · [JSON](static/ensemble-water-land-equal-earth-180x90.json) | 74.1% | 89.5% | 81.8% |
 | GPT-4o | <img src="static/gpt-4o-water-land-equal-earth-180x90-ranked.png" width="360" alt="GPT-4o map"> | [PNG](static/gpt-4o-water-land-equal-earth-180x90-probability.png) · [JSON](static/gpt-4o-water-land-equal-earth-180x90.json) | 78.8% | 91.4% | 85.1% |
 | Muse Glimmer 30B | <img src="static/muse-glimmer-30b-water-land-equal-earth-180x90-ranked.png" width="360" alt="Muse Glimmer 30B map"> | [PNG](static/muse-glimmer-30b-water-land-equal-earth-180x90-probability.png) · [JSON](static/muse-glimmer-30b-water-land-equal-earth-180x90.json) | 77.9% | 91.0% | 84.5% |
 | Gemma 4 31B IT | <img src="static/gemma-4-31b-it-water-land-equal-earth-180x90-ranked.png" width="360" alt="Gemma 4 31B IT map"> | [PNG](static/gemma-4-31b-it-water-land-equal-earth-180x90-probability.png) · [JSON](static/gemma-4-31b-it-water-land-equal-earth-180x90.json) | 66.2% | 86.2% | 76.2% |
@@ -18,10 +19,13 @@ Each model scores the same 14,276 cell centers using decimal degrees and hemisph
 | Ripple-65B Preview (4-bit) | <img src="static/ripple-65b-preview-4bit-water-land-equal-earth-180x90-ranked.png" width="360" alt="Ripple-65B Preview (4-bit) map"> | [PNG](static/ripple-65b-preview-4bit-water-land-equal-earth-180x90-probability.png) · [JSON](static/ripple-65b-preview-4bit-water-land-equal-earth-180x90.json) | 55.8% | 82.0% | 68.9% |
 | GPT-OSS 20B | <img src="static/gpt-oss-20b-water-land-equal-earth-180x90-ranked.png" width="360" alt="GPT-OSS 20B map"> | [PNG](static/gpt-oss-20b-water-land-equal-earth-180x90-probability.png) · [JSON](static/gpt-oss-20b-water-land-equal-earth-180x90.json) | 55.1% | 81.7% | 68.4% |
 | Nemotron 3.5 Lightning 30B-A3B | <img src="static/nemotron-3.5-lightning-water-land-equal-earth-180x90-ranked.png" width="360" alt="Nemotron 3.5 Lightning 30B-A3B map"> | [PNG](static/nemotron-3.5-lightning-water-land-equal-earth-180x90-probability.png) · [JSON](static/nemotron-3.5-lightning-water-land-equal-earth-180x90.json) | 55.0% | 81.7% | 68.3% |
+| Inkling 2 Mini | <img src="static/inkling-2-mini-water-land-equal-earth-180x90-ranked.png" width="360" alt="Inkling 2 Mini map"> | [PNG](static/inkling-2-mini-water-land-equal-earth-180x90-probability.png) · [JSON](static/inkling-2-mini-water-land-equal-earth-180x90.json) | 53.5% | 81.1% | 67.3% |
 
 Balanced accuracy averages the land and ocean success rates. The probability maps show Land probability divided by the combined Land and Water probability. The local models score the answer tokens using the model's log probabilities. Ripple ran with MLX-LM 0.32.2 and an empty reasoning block before the answer.
 
 GPT-4o scores the first visible token and up to 20 alternatives returned by OpenRouter. Land was absent from that set in 7,151 cells, and Water was absent in 424. Missing answer tokens contribute zero, so redrawing GPT-4o with a land fraction above 49.9% can put the cutoff inside the zero-score tie. Cells with equal scores follow grid order, north to south and west to east.
+
+The models' mean Land scores range from 20.7% for Inkling 2 Mini to 52.4% for Qwen3.8 27B. The ensemble averages these scores directly.
 
 The [120 × 60 Equal Earth comparison](https://github.com/DOsinga/llm_mapping/tree/2abc2d5) preserves the previous results, and its [original artifacts](static/) remain in this checkout. The [older equirectangular results](https://github.com/DOsinga/llm_mapping/tree/ce881fa) are also in [the archive](archive/equirectangular/).
 
